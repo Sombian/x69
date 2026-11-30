@@ -6,24 +6,32 @@
 
 constexpr auto x69::UTF_8::size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride
 {
-	return 1 + (code > 0x007F)  // T = 1
-	         + (code > 0x07FF)  // T = 1
-	         + (code > 0xFFFF); // T = 1
+	stride out = (+1) + (code > 0x007F)  // T = 1
+	                  + (code > 0x07FF)  // T = 1
+	                  + (code > 0xFFFF); // T = 1
+
+	assert(+1 <= out && out <= +4); return out;
 }
 
 constexpr auto x69::UTF_8::next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
 {
-	return 1 + (data[+0] >= 0xC0)  // T = 1
-	         + (data[+0] >= 0xE0)  // T = 1
-	         + (data[+0] >= 0xF0); // T = 1
+	stride out = (+1) + ((data[+0] & 0xC0) == 0xC0)
+	                  + ((data[+0] & 0xE0) == 0xE0)
+	                  + ((data[+0] & 0xF0) == 0xF0);
+	// input must be valid UTF-8 otherwise... {UB}
+
+	assert(+1 <= out && out <= +4); return out;
 }
 
 constexpr auto x69::UTF_8::back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
 {
-	return (data[-1] & 0xC0) != 0x80 ? -1
-	     : (data[-2] & 0xC0) != 0x80 ? -2
-	     : (data[-3] & 0xC0) != 0x80 ? -3
-	     :                             -4;
+	stride out = (data[-1] & 0xC0) != 0x80 ? (-1)
+	           : (data[-2] & 0xC0) != 0x80 ? (-2)
+	           : (data[-3] & 0xC0) != 0x80 ? (-3)
+	                                       : (-4);
+	// input must be valid UTF-8 otherwise... {UB}
+
+	assert(-4 <= out && out <= -1); return out;
 }
 
 constexpr auto x69::UTF_8::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void
@@ -82,9 +90,9 @@ constexpr auto x69::UTF_8::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride 
 			out[-1] = 0x80 | ((in >> 00) & 0x3F);
 			break;
 		}
-		// cannot recover from ts T^T
-		default: { assert(!"corrupt");
-		           std::unreachable(); }
+		// malform'D; cannot recover from ts... T^T
+		[[unlikely]] default: { assert(!"corrupt");
+		                        std::unreachable(); }
 	}
 }
 
@@ -156,8 +164,8 @@ constexpr auto x69::UTF_8::decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride 
 			      ((in[-1] & 0x3F) << 00);
 			break;
 		}
-		// cannot recover from ts T^T
-		default: { assert(!"corrupt");
-		           std::unreachable(); }
+		// malform'D; cannot recover from ts... T^T
+		[[unlikely]] default: { assert(!"corrupt");
+		                        std::unreachable(); }
 	}
 }

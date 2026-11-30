@@ -6,17 +6,25 @@
 
 constexpr auto x69::UTF_16::size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride
 {
-	return 1 + (code > 0xFFFF); // T = 1
+	stride out = (+1) + (code > 0xFFFF); // T = 1
+
+	assert(+1 <= out && out <= +2); return out;
 }
 
 constexpr auto x69::UTF_16::next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
 {
-	return +1 + ((data[+0] & 0xFC00) == 0xD800);
+	stride out = (+1) + ((data[+0] >> 10) == 0x36);
+	// input must be valid UTF-16 otherwise... {UB}
+
+	assert(+1 <= out && out <= +2); return out;
 }
 
 constexpr auto x69::UTF_16::back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
 {
-	return -1 - ((data[-1] & 0xFC00) == 0xDC00);
+	stride out = (-1) - ((data[-1] >> 10) == 0x37);
+	// input must be valid UTF-16 otherwise... {UB}
+
+	assert(-2 <= out && out <= -1); return out;
 }
 
 constexpr auto x69::UTF_16::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void
@@ -49,9 +57,9 @@ constexpr auto x69::UTF_16::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride
 			out[-1] = 0xDC00 | (code & 0x3FF);
 			break;
 		}
-		// cannot recover from ts T^T
-		default: { assert(!"corrupt");
-		           std::unreachable(); }
+		// malform'D; cannot recover from ts... T^T
+		[[unlikely]] default: { assert(!"corrupt");
+		                        std::unreachable(); }
 	}
 }
 
@@ -87,8 +95,8 @@ constexpr auto x69::UTF_16::decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride
 			      ((in[-1] - 0xDC00) << 00);
 			break;
 		}
-		// cannot recover from ts T^T
-		default: { assert(!"corrupt");
-		           std::unreachable(); }
+		// malform'D; cannot recover from ts... T^T
+		[[unlikely]] default: { assert(!"corrupt");
+		                        std::unreachable(); }
 	}
 }

@@ -11,20 +11,15 @@ static int WindowsConsoleSubSystem {[]
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #ifndef DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 
-const char dir[] {"./test/str/utf8std.txt"};
-
 using namespace x69;
 
 int main() noexcept
 {
-	if (auto _ {fileof(dir)})
+	std::visit([&](const auto&& file)
 	{
-		std::visit([](auto _)
-		{
-			std::cout << _;
-		},
-		std::move(_.value()));
-	}
+		std::cout << file;
+	},
+	*fileof("./test/str/utf8std.txt"));
 }
 
 #endif //CLOSE_CONFIG_IMPLEMENT_WITH_MAIN
@@ -39,45 +34,53 @@ TEST_CASE("ASCII")
 	CHECK(str.size() == str.length());
 }
 
+TEST_CASE("over?")
+{
+	x69::str str {"0123456789"};
+
+	str[69] = U'?';
+
+	CHECK(str == u8"0123456789");
+}
+
 TEST_CASE("SSO23")
 {
-	x69::str small {u8"✦ ✦ ✦ ✦ ✦ ✦"};
-	x69::str large {u8"✦Ø✦Ø✦Ø✦Ø✦Ø✦"};
+	x69::str str {u8"abcdefghijklmnopqrstuvw"};
 
-	CHECK(small.size() == small.space());
-	CHECK(large.size() == large.space());
-}
+	str[10] = U'f';
+	//                        ↓
+	CHECK(str == u8"abcdefghijflmnopqrstuvw");
+	CHECK(str.size() == 23);
 
-TEST_CASE("A + B")
-{
-	x69::str foo {u8"foo"};
-	x69::txt bar {u8"bar"};
+	str[10] = U'é';
+	//                        ↓
+	CHECK(str == u8"abcdefghijélmnopqrstuvw");
+	CHECK(str.size() == 24);
 
-	CHECK((foo + U"bar") == U"foobar");
-	CHECK(U"foobar" == (U"foo" + bar));
-}
-
-TEST_CASE("flush")
-{
-	x69::str8 foo {u"foo"};
-	x69::str8 bar {U"bar"};
-
-	CHECK(x69::str8 {foo + bar} == U"foo"
-	                               U"bar");
+	str[10] = U'k';
+	//                        ↓
+	CHECK(str == u8"abcdefghijklmnopqrstuvw");
+	CHECK(str.size() == 23);
 }
 
 TEST_CASE("range")
 {
-	x69::txt str {u8"사랑해"};
+	x69::txt str {u8"0123456789"};
 
 	using x69::magic::N;
 
-	CHECK(str[0] == U'사');
-	CHECK(str[1] == U'랑');
-	CHECK(str[2] == U'해');
+	CHECK(str[1] == U'1');
+	CHECK(str[2] == U'2');
+	CHECK(str[3] == U'3');
+
+	CHECK(str.substr(2, N - 5) == u8"234");
+	CHECK(str.substr(2, N - 5) ==  u"234");
 
 	CHECK(str.substr(0, N) == str);
-	CHECK(str.substr(0, 3) == str);
+	CHECK(str.substr(0, 5) != str);
+
+	CHECK(str.substr(8, N - 5).size() == 0);
+	CHECK(str.substr(5,     3).size() == 0);
 }
 
 TEST_CASE("split")
@@ -98,13 +101,53 @@ TEST_CASE("split")
 
 	CHECK(split[2] == u8"말차라떼");
 	CHECK(split[2] ==  u"말차라떼");
+
+	CHECK(str.match(U'라').size() == 2);
+	CHECK(str.split(U'라').size() == 3);
+}
+
+TEST_CASE("search")
+{
+	x69::str str {u8"foo bar"};
+
+	CHECK( str.ends_w(u8"bar"));
+	CHECK(!str.ends_w(u8"foo"));
+
+	CHECK( str.starts_w(u8"foo"));
+	CHECK(!str.starts_w(u8"bar"));
+
+	CHECK( str.contains(u8"foo bar"));
+	CHECK(!str.contains(u8"foo baz"));
+}
+
+TEST_CASE("concat")
+{
+	x69::str8 foo {u8"foo"};
+	x69::txt8 bar {u8"bar"};
+	x69::str8 ___ {       };
+
+	CHECK((foo + bar + ___) == u8"foobar");
+	CHECK((___ + foo + bar) == u8"foobar");
+	CHECK((foo + ___ + bar) == u8"foobar");
+
+	CHECK((('6' + foo) + '9') == u8"6foo9");
+	CHECK(('6' + (foo + '9')) == u8"6foo9");
+}
+
+TEST_CASE("flush")
+{
+	x69::str foo {u"foo"};
+	x69::txt bar {U"bar"};
+
+	CHECK(x69::str8 {foo + bar} == U"foo"
+	                               U"bar");
 }
 
 TEST_CASE("dangl")
 {
 	CHECK(x69::str {u8"lorem"}
 	               +
-	      x69::str {u8"ipsum"} == u"lorem"
+	      x69::txt {u8"ipsum"} == u"lorem"
 	                              u"ipsum");
 }
 
@@ -118,46 +161,153 @@ TEST_CASE("alias")
 	             u"우울계_𝕏친소 우울계_트친소");
 }
 
-TEST_CASE("shift")
+TEST_CASE("window")
 {
-	x69::str str {u8"우울계_𝕏친소 우울계_트친소"
-	              u8"정병계_𝕏친소 정병계_트친소"};
+	x69::str str {u8"안녕하시긔 소울드레서 쌍화차코코아"};
 
-	for (auto [Σ, i] {str.it()}; Σ[i] != '\0'; ++i)
+	for (auto [sv, i] {str.it()}; sv[i] != '\0'; ++i)
 	{
-		     if (Σ[i] == U'트') { Σ[i] = U'𝕏'; }
-		else if (Σ[i] == U'𝕏') { Σ[i] = U'트'; }
+		sv[i] = U'💎'; // rvalue
+
+		REQUIRE(sv[i] == sv[i]);
+		REQUIRE(sv[i] == U'💎');
+	}
+}
+
+TEST_CASE("cat grow")
+{
+	x69::str8 str;
+
+	for (int i {0}; i < 69'74'0; ++i)
+	{
+		str += U'?'; // '?' is 1 byte
+		REQUIRE(str.size() == i + 1);
+	}
+}
+
+TEST_CASE("str_ltr")
+{
+	x69::str str {u8"너는나를존중해야한다나는발롱도르5개와"};
+
+	std::u32string stl;
+
+	for (auto&& x : str /* forward-iterator */)
+	{
+		stl.push_back(static_cast<char32_t>(x));
 	}
 
-	CHECK(str == u"우울계_트친소 우울계_𝕏친소"
-	             u"정병계_트친소 정병계_𝕏친소");
+	CHECK(stl == U"너는나를존중해야한다나는발롱도르5개와");
 }
 
-TEST_CASE("UTF-8")
+TEST_CASE("str_rtl")
 {
-	const auto file {x69::fileof("./test/str/utf8std.txt")};
+	x69::str str {u8"너는나를존중해야한다나는발롱도르5개와"};
 
-	REQUIRE(file.has_value());
+	std::u32string stl;
 
-	CHECK(std::holds_alternative<x69::str8>(file.value()));
+	for (auto&& x : str | std::views::reverse)
+	{
+		stl.push_back(static_cast<char32_t>(x));
+	}
+
+	CHECK(stl == U"와개5르도롱발는나다한야해중존를나는너");
 }
 
-TEST_CASE("UTF-16-LE")
+TEST_CASE("cat_ltr")
 {
-	const auto file {x69::fileof("./test/str/utf16le.txt")};
+	auto cat {u8"미안하다이거보여주려고"_txt + u8"어그로"
+	                                       u8"끌었다"};
 
-	REQUIRE(file.has_value());
+	std::u32string stl;
 
-	CHECK(std::holds_alternative<x69::str16>(file.value()));
+	for (auto&& x : cat /* forward-iterator */)
+	{
+		stl.push_back(static_cast<char32_t>(x));
+	}
+
+	CHECK(stl == U"미안하다이거보여주려고어그로끌었다");
 }
 
-TEST_CASE("UTF-16-BE")
+TEST_CASE("cat_rtl")
 {
-	const auto file {x69::fileof("./test/str/utf16be.txt")};
+	auto cat {u8"미안하다이거보여주려고"_txt + u8"어그로"
+	                                       u8"끌었다"};
 
-	REQUIRE(file.has_value());
+	std::u32string stl;
 
-	CHECK(std::holds_alternative<x69::str16>(file.value()));
+	for (auto&& x : cat | std::views::reverse)
+	{
+		stl.push_back(static_cast<char32_t>(x));
+	}
+
+	CHECK(stl == U"다었끌로그어고려주여보거이다하안미");
+}
+
+TEST_CASE("poison")
+{
+	const auto fn = [](auto&& inˀ)
+	{
+		unsigned char raw[sizeof(x69::str8)];
+
+		x69::str8 str {inˀ};
+		x69::str8 tmp {inˀ};
+
+		// copy test
+		std::memset(raw, 0xFF, sizeof raw);
+
+		auto* copy {std::construct_at(
+		reinterpret_cast<x69::str8*>(raw),
+		static_cast<x69::str8&>(str))};
+
+		CHECK(str == *copy);
+		std::destroy_at(copy);
+
+		// move test
+		std::memset(raw, 0xFF, sizeof raw);
+
+		auto* move {std::construct_at(
+		reinterpret_cast<x69::str8*>(raw),
+		static_cast<x69::str8&>(str))};
+
+		CHECK(str == *move);
+		std::destroy_at(move);
+	};
+
+	fn(u8"I cook I suck I stfu");
+	fn(u8"기적도, 마법도- 있어..!");
+}
+
+TEST_CASE("UTF-16")
+{
+	// UTF-16 PLANE 2; {0x10000 | ?} instead of {0x10000 + ?}
+	x69::str str {u"\U00020000\U00020BB7\U0010FFFF\U0001D54F"};
+
+	CHECK(x69::str32 {str}[0] == U'\U00020000');
+	CHECK(x69::str32 {str}[1] == U'\U00020BB7');
+	CHECK(x69::str32 {str}[2] == U'\U0010FFFF');
+	CHECK(x69::str32 {str}[3] == U'\U0001D54F');
+
+	CHECK(str == U"\U00020000\U00020BB7\U0010FFFF\U0001D54F");
+}
+
+TEST_CASE("fileof")
+{
+	const auto fn = [](std::string_view data)
+	{
+		std::ofstream {"./test/str/tmp", std::ios::binary}.write
+		(data.data(), static_cast<std::streamsize>(data.size()));
+
+		return x69::fileof("./test/str/tmp").value(); // temporal
+	};
+
+	CHECK(std::get<x69::str8>(fn("a\r")) == u8"a\n");
+	CHECK(std::get<x69::str8>(fn("a\rb")) == u8"a\nb");
+
+	CHECK(std::get<x69::str8>(fn("a\r\nb")) == u8"a\nb");
+	CHECK(std::get<x69::str8>(fn("a\r\rb")) == u8"a\n\nb");
+
+	CHECK(std::get<x69::str8>(fn("\r\n\r\n")) == u8"\n\n");
+	CHECK(std::get<x69::str8>(fn("a\r\r\nb")) == u8"a\n\nb");
 }
 
 #endif //CLOSE_CONFIG_IMPLEMENT_WITH_MAIN

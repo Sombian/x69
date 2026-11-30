@@ -4,30 +4,32 @@
 #include "x69/str.hpp"
 //───────────────────"
 
+#pragma    region cstr
+
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::_head() const noexcept -> const unit*
 {
-	/**/ if constexpr (!requires { decltype(&cstr::_head) /* fix; infi. recursion */ {&_::_head}; })
+	/**/ if constexpr (!requires { decltype(&cstr::_head) /*cast?*/ {&_::_head}; })
 	{
 		return static_cast<const _&>(*this)._head();
 	}
-	else if constexpr (requires (const _& obj) { { obj.head } -> std::convertible_to<const unit*>; })
+	else if constexpr (requires { {_::head} -> std::convertible_to<const unit*>; })
 	{
 		return static_cast<const _&>(*this).head;
 	}
-	else static_assert(false, "cannot get head ptr; is it up-to-date?");
+	else static_assert(false, "cannot get &head");
 }
 
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::_tail() const noexcept -> const unit*
 {
-	/**/ if constexpr (!requires { decltype(&cstr::_tail) /* fix; infi. recursion */ {&_::_tail}; })
+	/**/ if constexpr (!requires { decltype(&cstr::_tail) /*cast?*/ {&_::_tail}; })
 	{
 		return static_cast<const _&>(*this)._tail();
 	}
-	else if constexpr (requires (const _& obj) { { obj.tail } -> std::convertible_to<const unit*>; })
+	else if constexpr (requires { {_::tail} -> std::convertible_to<const unit*>; })
 	{
 		return static_cast<const _&>(*this).tail;
 	}
-	else static_assert(false, "cannot get tail ptr; is it up-to-date?");
+	else static_assert(false, "cannot get &tail");
 }
 
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::size() const noexcept -> usize
@@ -42,7 +44,7 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::length() 
 
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::starts_w(auto&& inˀ) const noexcept -> bool requires requires { txt {inˀ}; }
 {
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> inˀ)
 	{
 		return detail::swith<F, Fˀ>(    _head(),     _tail(),
 		                            inˀ._head(), inˀ._tail());
@@ -52,7 +54,7 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::starts_w(
 
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::contains(auto&& inˀ) const noexcept -> bool requires requires { txt {inˀ}; }
 {
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> inˀ)
 	{
 		return detail::holds<F, Fˀ>(    _head(),     _tail(),
 		                            inˀ._head(), inˀ._tail());
@@ -62,7 +64,7 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::contains(
 
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::ends_w(auto&& inˀ) const noexcept -> bool requires requires { txt {inˀ}; }
 {
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> inˀ)
 	{
 		return detail::ewith<F, Fˀ>(    _head(),     _tail(),
 		                            inˀ._head(), inˀ._tail());
@@ -70,17 +72,27 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::ends_w(au
 	(txt {inˀ});
 }
 
-template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(clamp start, clamp until) const noexcept -> txt<F>
+template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::split(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; }
 {
-	return detail::substr<F>(_head(), _tail(), start, until);
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> inˀ)
+	{
+		return detail::split<F, Fˀ>(    _head(),     _tail(),
+		                            inˀ._head(), inˀ._tail());
+	}
+	(txt {inˀ});
 }
 
-template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(clamp start, magic until) const noexcept -> txt<F>
+template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::match(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; }
 {
-	return detail::substr<F>(_head(), _tail(), start, until);
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> inˀ)
+	{
+		return detail::match<F, Fˀ>(    _head(),     _tail(),
+		                            inˀ._head(), inˀ._tail());
+	}
+	(txt {inˀ});
 }
 
-template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(usize start, clamp until) const noexcept -> txt<F>
+template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(usize start, usize until) const noexcept -> txt<F>
 {
 	return detail::substr<F>(_head(), _tail(), start, until);
 }
@@ -90,7 +102,17 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(us
 	return detail::substr<F>(_head(), _tail(), start, until);
 }
 
-template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(usize start, usize until) const noexcept -> txt<F>
+template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(usize start, clamp until) const noexcept -> txt<F>
+{
+	return detail::substr<F>(_head(), _tail(), start, until);
+}
+
+template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(clamp start, magic until) const noexcept -> txt<F>
+{
+	return detail::substr<F>(_head(), _tail(), start, until);
+}
+
+template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::substr(clamp start, clamp until) const noexcept -> txt<F>
 {
 	return detail::substr<F>(_head(), _tail(), start, until);
 }
@@ -140,49 +162,30 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::operator[
 	return {detail::substr<F>(_head(), _tail(), rhs)};
 }
 
-template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::split(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; }
-{
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
-	{
-		return detail::split<F, Fˀ>(    _head(),     _tail(),
-		                            inˀ._head(), inˀ._tail());
-	}
-	(txt {inˀ});
-}
-
-template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::match(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; }
-{
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
-	{
-		return detail::match<F, Fˀ>(    _head(),     _tail(),
-		                            inˀ._head(), inˀ._tail());
-	}
-	(txt {inˀ});
-}
-
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::operator==(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
 {
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> rhs)
 	{
 		return detail::equal<F, Fˀ>(    _head(),     _tail(),
-		                            inˀ._head(), inˀ._tail());
+		                            rhs._head(), rhs._tail());
 	}
 	(txt {rhs});
 }
 
 template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::operator!=(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
 {
-	return [this]<typename Fˀ>(txt<Fˀ> inˀ)
+	return [this]<typename Fˀ>([[maybe_unused]] txt<Fˀ> rhs)
 	{
 		return !detail::equal<F, Fˀ>(    _head(),     _tail(),
-		                             inˀ._head(), inˀ._tail());
+		                             rhs._head(), rhs._tail());
 	}
 	(txt {rhs});
 }
 
-#pragma    region ::handle
+#pragma endregion cstr
+#pragma    region cstr::handle
 
-template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, F>::handle<S>::operator x69::codeᵖᵗ() const noexcept // getter..?
+template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, F>::handle<S>::operator x69::codeᵖᵗ() const&& noexcept // # 1
 {
 	if constexpr (S == 'L')
 	{
@@ -214,72 +217,20 @@ template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, 
 	}
 }
 
-template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::handle<S>::operator==(codeᵖᵗ rhs) const noexcept -> bool
+template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::handle<S>::operator==(codeᵖᵗ rhs) const&& noexcept -> bool
 {
-	if constexpr (S == 'L')
-	{
-		if (ptr == nullptr)
-		{
-			return false;
-		}
-
-		codeᵖᵗ out;
-
-		auto dir {F::next(ptr)};
-		F::decode(ptr, out, dir);
-
-		return out == rhs;
-	}
-	if constexpr (S == 'R')
-	{
-		if (ptr == nullptr)
-		{
-			return false;
-		}
-
-		codeᵖᵗ out;
-
-		auto dir {F::back(ptr)};
-		F::decode(ptr, out, dir);
-
-		return out == rhs;
-	}
+	return ptr != nullptr && // always false
+	std::move(*this).operator codeᵖᵗ() == rhs;
 }
 
-template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::handle<S>::operator!=(codeᵖᵗ rhs) const noexcept -> bool
+template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::handle<S>::operator!=(codeᵖᵗ rhs) const&& noexcept -> bool
 {
-	if constexpr (S == 'L')
-	{
-		if (ptr == nullptr)
-		{
-			return false;
-		}
-
-		codeᵖᵗ out;
-
-		auto dir {F::next(ptr)};
-		F::decode(ptr, out, dir);
-
-		return out != rhs;
-	}
-	if constexpr (S == 'R')
-	{
-		if (ptr == nullptr)
-		{
-			return false;
-		}
-
-		codeᵖᵗ out;
-
-		auto dir {F::back(ptr)};
-		F::decode(ptr, out, dir);
-
-		return out != rhs;
-	}
+	return ptr != nullptr && // always false
+	std::move(*this).operator codeᵖᵗ() != rhs;
 }
 
-#pragma endregion ::handle
-#pragma    region ::cursor
+#pragma endregion cstr::handle
+#pragma    region cstr::cursor
 
 template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::cursor<S>::operator*() const noexcept -> value_type
 {
@@ -383,118 +334,119 @@ template <typename _, typename F> template <char S> constexpr auto x69::API::cst
 	return ptr != rhs.ptr;
 }
 
-#pragma endregion ::cursor
-#pragma    region ::window
+#pragma endregion cstr::cursor
+#pragma    region cstr::window
 
-template <typename _, typename F> template <x69::usize N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] usize rhs) noexcept -> handle<'L'>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] usize rhs) noexcept -> handle<'L'>
 {
 	if (rhs == 0) [[unlikely]]
 	{
 		return {beg}; // O(1)
 	}
 
-	const auto fmt {_ranks()};
+	const unit* ptr {nullptr};
 
-	const unit* ptr       ;
-	usize       top {~0UZ};
-	usize       NTH {~0UZ};
+	usize hit {SIZE_MAX};
+	usize NTH {SIZE_MAX};
+
+	const auto fmt {_ranksᴸ()};
 
 	const auto MRU {fmt[N - N]};
 	const auto LRU {fmt[N - 1]};
 
-	if (logs[MRU].key)
+	if (logsᴸ[MRU].key != 0)
 	{
 		for (const auto i : fmt)
 		{
-			const auto& key {logs[i].key};
-			const auto& off {logs[i].off};
+			const auto& key {logsᴸ[i].key};
+			const auto& off {logsᴸ[i].off};
 
-			if (0 < off && (key < rhs ? static_cast<usize>(rhs - key)
-			                          : static_cast<usize>(key - rhs))
-			                          <
-			               (top < rhs ? static_cast<usize>(rhs - top)
-			                          : static_cast<usize>(top - rhs)))
+			if ((key < rhs ? static_cast<usize>(rhs - key)
+			               : static_cast<usize>(key - rhs))
+			               <
+			    (hit < rhs ? static_cast<usize>(rhs - hit)
+			               : static_cast<usize>(hit - rhs)))
 			{
 				ptr = beg + off;
-				top = key      ;
-				NTH = (i)      ;
+				hit =       key;
+				NTH =       (i);
 
-				if (top == rhs)
+				if (hit == rhs)
 				{
 					// write := {ROW}
-					map |= ROWᴺ[NTH];
+					mapᴸ |= ROWᴺ[NTH];
 					// clear := {COL}
-					map &= COLᴺ[NTH];
+					mapᴸ &= COLᴺ[NTH];
 
 					return {ptr};
 				}
 			}
 		}
 
-		assert(top != ~0UZ);
-		assert(NTH != ~0UZ);
+		assert(hit != SIZE_MAX);
+		assert(NTH != SIZE_MAX);
 
-		/**/ if (rhs < top)
+		/**/ if (rhs < hit)
 		{
 			// ┌───────┬───────┬───────┐
 			// │ <...> │ <...> │ <...> │
 			// ↑───────↑───────↑───────↑
-			// beg  →  rhs  ←  top     end
+			// beg  →  rhs  ←  hit     end
 
 			const auto b2r {      rhs};
-			const auto r2t {top - rhs};
+			const auto r2h {hit - rhs};
 
-			/**/ if (b2r == r2t)
+			/**/ if (b2r == r2h)
 			{
 				ptr = beg; // reset
 
 				for (usize i {0}; i < b2r; ++i)
 				{
-					ptr += F::next(ptr);
+					ptr += F::next(ptr); // LTR
 				}
 			}
-			else if (b2r < r2t)
+			else if (b2r < r2h)
 			{
 				ptr = beg; // reset
 
 				for (usize i {0}; i < b2r; ++i)
 				{
-					ptr += F::next(ptr);
+					ptr += F::next(ptr); // LTR
 				}
 			}
-			else if (b2r > r2t)
+			else if (b2r > r2h)
 			{
 				// ptr = beg; // reset
 
-				for (usize i {0}; i < r2t; ++i)
+				for (usize i {0}; i < r2h; ++i)
 				{
-					ptr += F::back(ptr);
+					ptr += F::back(ptr); // RTL
 				}
 			}
 		}
-		else if (top < rhs)
+		else if (hit < rhs)
 		{
 			// ┌───────┬───────┬───────┐
 			// │ <...> │ <...> │ <...> │
 			// ↑───────↑───────↑───────↑
-			// beg     top  →  rhs     end
+			// beg     hit  →  rhs     end
 
-			// const auto b2t {      top};
-			   const auto t2r {rhs - top};
+			// const auto b2h {      top};
+			   const auto h2r {rhs - hit};
 
-			for (usize i {0}; i < t2r; ++i)
+			for (usize i {0}; i < h2r; ++i)
 			{
 				if (ptr == end) [[unlikely]]
 				{
-					logs[LRU] = log
+					logsᴸ[LRU] = logᴸ
 					{
-						.key {rhs},
-						.off {(0)},
+						.key = static_cast<usize>(rhs),
+						.off = static_cast<usize>( 0 ),
 					};
 					// write := {ROW}
-					map |= ROWᴺ[LRU];
+					mapᴸ |= ROWᴺ[LRU];
 					// clear := {COL}
-					map &= COLᴺ[LRU];
+					mapᴿ &= COLᴺ[LRU];
 
 					return {nullptr};
 				}
@@ -509,24 +461,21 @@ template <typename _, typename F> template <x69::usize N> constexpr auto x69::AP
 		// ↑───────↑───────↑
 		// beg  →  rhs     end
 
-		   const auto b2r {      rhs};
-		// const auto ??? {top - rhs};
-
 		ptr = beg; // reset
 
-		for (usize i {0}; i < b2r; ++i)
+		for (usize i {0}; i < rhs; ++i)
 		{
 			if (ptr == end) [[unlikely]]
 			{
-				logs[LRU] = log
+				logsᴸ[LRU] = logᴸ
 				{
-					.key {rhs},
-					.off {(0)},
+					.key = static_cast<usize>(rhs),
+					.off = static_cast<usize>( 0 ),
 				};
 				// write := {ROW}
-				map |= ROWᴺ[LRU];
+				mapᴸ |= ROWᴺ[LRU];
 				// clear := {COL}
-				map &= COLᴺ[LRU];
+				mapᴸ &= COLᴺ[LRU];
 
 				return {nullptr};
 			}
@@ -534,137 +483,143 @@ template <typename _, typename F> template <x69::usize N> constexpr auto x69::AP
 		}
 	}
 
-	logs[LRU] = log
+	logsᴸ[LRU] = logᴸ
 	{
-		.key {      rhs},
-		.off {ptr - beg},
+		.key = static_cast<usize>(      rhs),
+		.off = static_cast<usize>(ptr - beg),
 	};
 	// write := {ROW}
-	map |= ROWᴺ[LRU];
+	mapᴸ |= ROWᴺ[LRU];
 	// clear := {COL}
-	map &= COLᴺ[LRU];
+	mapᴸ &= COLᴺ[LRU];
+
+	assert(beg <= ptr);
+	assert(ptr <= end);
+	// sanity check; if this triggers then... GL 💀
+	assert(ptr == detail::substr<F>(beg, end, rhs));
 
 	return {ptr};
 }
 
-template <typename _, typename F> template <x69::usize N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] magic rhs) noexcept -> handle<'R'>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] magic rhs) noexcept -> handle<'R'>
 {
 	return {end};
 }
 
-template <typename _, typename F> template <x69::usize N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] clamp rhs) noexcept -> handle<'R'>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] clamp rhs) noexcept -> handle<'R'>
 {
 	if (rhs == 0) [[unlikely]]
 	{
 		return {end}; // O(1)
 	}
 
-	const auto fmt {_ranks()};
+	const unit* ptr {nullptr};
 
-	const unit* ptr       ;
-	usize       top {~0UZ};
-	usize       NTH {~0UZ};
+	usize       hit {SIZE_MAX};
+	usize       NTH {SIZE_MAX};
+
+	const auto fmt {_ranksᴿ()};
 
 	const auto MRU {fmt[N - N]};
 	const auto LRU {fmt[N - 1]};
 
-	if (logs[MRU].key)
+	if (logsᴿ[MRU].key != 0)
 	{
 		for (const auto i : fmt)
 		{
-			const auto& key {logs[i].key};
-			const auto& off {logs[i].off};
+			const auto& key {logsᴿ[i].key};
+			const auto& off {logsᴿ[i].off};
 
-			if (off < 0 && (key < rhs ? static_cast<usize>(rhs - key)
-			                          : static_cast<usize>(key - rhs))
-			                          <
-			               (top < rhs ? static_cast<usize>(rhs - top)
-			                          : static_cast<usize>(top - rhs)))
+			if ((key < rhs ? clamp {rhs - key}
+			               : clamp {key - rhs})
+			               <
+			    (hit < rhs ? clamp {rhs - hit}
+			               : clamp {hit - rhs}))
 			{
-				ptr = end + off;
-				top = key      ;
-				NTH = (i)      ;
+				ptr = end - off;
+				hit =       key;
+				NTH =       (i);
 
-				if (top == rhs)
+				if (hit == rhs)
 				{
 					// write := {ROW}
-					map |= ROWᴺ[NTH];
+					mapᴿ |= ROWᴺ[NTH];
 					// clear := {COL}
-					map &= COLᴺ[NTH];
+					mapᴿ &= COLᴺ[NTH];
 
 					return {ptr};
 				}
 			}
 		}
 
-		assert(top != ~0UZ);
-		assert(NTH != ~0UZ);
+		assert(hit != SIZE_MAX);
+		assert(NTH != SIZE_MAX);
 
-		/**/ if (rhs < top)
+		/**/ if (rhs < hit)
 		{
 			// ┌───────┬───────┬───────┐
 			// │ <...> │ <...> │ <...> │
 			// ↑───────↑───────↑───────↑
-			// beg     top  →  rhs  ←  end
+			// beg     hit  →  rhs  ←  end
 
-			const auto t2r {top - rhs};
+			const auto h2r {hit - rhs};
 			const auto r2e {      rhs};
 
-			/**/ if (t2r == r2e)
+			/**/ if (h2r == r2e)
 			{
 				// ptr = end; // reset
 
-				for (usize i {0}; i < t2r; ++i)
+				for (usize i {0}; i < h2r; ++i)
 				{
-					ptr += F::next(ptr);
+					ptr += F::next(ptr); // LTR
 				}
 			}
-			else if (t2r < r2e)
+			else if (h2r < r2e)
 			{
 				// ptr = end; // reset
 
-				for (usize i {0}; i < t2r; ++i)
+				for (usize i {0}; i < h2r; ++i)
 				{
-					ptr += F::next(ptr);
+					ptr += F::next(ptr); // LTR
 				}
 			}
-			else if (t2r > r2e)
+			else if (h2r > r2e)
 			{
 				ptr = end; // reset
 
 				for (usize i {0}; i < r2e; ++i)
 				{
-					ptr += F::back(ptr);
+					ptr += F::back(ptr); // RTL
 				}
 			}
 		}
-		else if (top < rhs)
+		else if (hit < rhs)
 		{
 			// ┌───────┬───────┬───────┐
 			// │ <...> │ <...> │ <...> │
 			// ↑───────↑───────↑───────↑
-			// beg     rhs  ←  top     end
+			// beg     rhs  ←  hit     end
 
-			   const auto r2t {rhs - top};
-			// const auto t2e {      top};
+			   const auto r2h {rhs - hit};
+			// const auto h2e {      hit};
 
-			for (usize i {0}; i < r2t; ++i)
+			for (usize i {0}; i < r2h; ++i)
 			{
 				if (ptr == beg) [[unlikely]]
 				{
-					logs[LRU] = log
+					logsᴿ[LRU] = logᴿ
 					{
-						.key {rhs},
-						.off {(0)},
+						.key = static_cast<usize>(rhs),
+						.off = static_cast<usize>( 0 ),
 					};
 					// write := {ROW}
-					map |= ROWᴺ[LRU];
+					mapᴿ |= ROWᴺ[LRU];
 					// clear := {COL}
-					map &= COLᴺ[LRU];
+					mapᴿ &= COLᴺ[LRU];
 
 					return {nullptr};
 				}
-				ptr += F::next(ptr);
+				ptr += F::back(ptr);
 			}
 		}
 	}
@@ -675,45 +630,47 @@ template <typename _, typename F> template <x69::usize N> constexpr auto x69::AP
 		// ↑───────↑───────↑
 		// beg     rhs  ←  end
 
-		   const auto r2e {top - rhs};
-		// const auto ??? {      rhs};
-
 		ptr = end; // reset
 
-		for (usize i {0}; i < r2e; ++i)
+		for (usize i {0}; i < rhs; ++i)
 		{
-			if (ptr == end) [[unlikely]]
+			if (ptr == beg) [[unlikely]]
 			{
-				logs[LRU] = log
+				logsᴿ[LRU] = logᴿ
 				{
-					.key {rhs},
-					.off {(0)},
+					.key = static_cast<usize>(rhs),
+					.off = static_cast<usize>( 0 ),
 				};
 				// write := {ROW}
-				map |= ROWᴺ[LRU];
+				mapᴿ |= ROWᴺ[LRU];
 				// clear := {COL}
-				map &= COLᴺ[LRU];
+				mapᴿ &= COLᴺ[LRU];
 
 				return {nullptr};
 			}
-			ptr += F::next(ptr);
+			ptr += F::back(ptr);
 		}
 	}
 
-	logs[LRU] = log
+	logsᴿ[LRU] = logᴿ
 	{
-		.key {      rhs},
-		.off {end - ptr},
+		.key = static_cast<usize>(      rhs),
+		.off = static_cast<usize>(end - ptr),
 	};
 	// write := {ROW}
-	map |= ROWᴺ[LRU];
+	mapᴿ |= ROWᴺ[LRU];
 	// clear := {COL}
-	map &= COLᴺ[LRU];
+	mapᴿ &= COLᴺ[LRU];
+
+	assert(beg <= ptr);
+	assert(ptr <= end);
+	// sanity check; if this triggers then... GL 💀
+	assert(ptr == detail::substr<F>(beg, end, rhs));
 
 	return {ptr};
 }
 
-template <typename _, typename F> template <x69::usize N> constexpr auto x69::API::cstr<_, F>::window<N>::_ranks() const noexcept -> std::array<u8, N>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::_ranksᴸ() const noexcept -> std::array<u8, N>
 {
 	constexpr usize MSK {(WORD {1} << N) - 1};
 
@@ -721,7 +678,7 @@ template <typename _, typename F> template <x69::usize N> constexpr auto x69::AP
 
 	for (usize i {0}; i < N; ++i)
 	{
-		const auto row {map >> (N * i) & MSK};
+		const auto row {mapᴸ >> (N*i) & MSK};
 		// mapping := hamming weight → rank
 		out[N - std::popcount(row) - 1] = i;
 	}
@@ -729,289 +686,443 @@ template <typename _, typename F> template <x69::usize N> constexpr auto x69::AP
 	return out;
 }
 
-#pragma endregion ::window
-#pragma    region ::concat
-
-template <typename _, typename F> template <typename... Tᴺ> template <typename Fˀ,
-                                                                      typeᵐᵉᵐˀ Aˀ> constexpr x69::API::cstr<_, F>::concat<Tᴺ...>::operator x69::str<Fˀ, Aˀ>() const noexcept
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::_ranksᴿ() const noexcept -> std::array<u8, N>
 {
-	str<Fˀ, Aˀ> out;
+	constexpr usize MSK {(WORD {1} << N) - 1};
 
-	usize size {0};
+	[[maybe_unused]] std::array<u8, N> out {};
 
-	std::apply([&](auto&&... args)
+	for (usize i {0}; i < N; ++i)
 	{
-		([&]<typename Fˣ>(txt<Fˣ> arg)
-		{
-			const auto* head {arg._head()};
-			const auto* tail {arg._tail()};
-
-			size += detail::ΔCU<Fˀ, Fˣ>(head,
-			                            tail);
-		}
-		(txt {args}), ...);
-	},
-	args);
-
-	// just enough fit
-	out.spare(size);
-	out._SSOᴺ(size);
-
-	typename Fˀ::codeᵘᵗ* dest {out._head()};
-
-	std::apply([&](auto&&... args)
-	{
-		([&]<typename Fˣ>(txt<Fˣ> arg)
-		{
-			const auto* head {arg._head()};
-			const auto* tail {arg._tail()};
-
-			dest += detail::copy<Fˀ, Fˣ>(dest, head,
-			                                   tail);
-		}
-		(txt {args}), ...);
-	},
-	args);
+		const auto row {mapᴿ >> (N*i) & MSK};
+		// mapping := hamming weight → rank
+		out[N - std::popcount(row) - 1] = i;
+	}
 
 	return out;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::begin() const noexcept -> cursor<'L'>
+#pragma endregion cstr::window
+#pragma    region cat
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename F,
+                                                                                                    typeᵃʳᵍˢ Aˀ> constexpr x69::API::concat<Tᴺ...>::operator x69::str<F, Aˀ>() const noexcept
 {
-	const txt str {std::get<sizeof...(Tᴺ) * 0>(args)};
+	str<F, Aˀ> out;
 
-	return {{this, 0, static_cast<const void*>(str._head() - 0),
-	                  static_cast<const void*>(str._tail() - 1),
-	                  static_cast<const void*>(str._head() - 0)}};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::end() const noexcept -> cursor<'L'>
-{
-	const txt str {std::get<sizeof...(Tᴺ) - 1>(args)};
-
-	return {{this, sizeof...(Tᴺ), static_cast<const void*>(str._head() - 0),
-	                              static_cast<const void*>(str._tail() - 1),
-	                              static_cast<const void*>(str._tail() - 1)}};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::rbegin() const noexcept -> cursor<'R'>
-{
-	const txt str {std::get<sizeof...(Tᴺ) - 1>(args)};
-
-	return {{this, 0, static_cast<const void*>(str._head() - 0),
-	                  static_cast<const void*>(str._tail() - 1),
-	                  static_cast<const void*>(str._tail() - 1)}};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::rend() const noexcept -> cursor<'R'>
-{
-	const txt str {std::get<sizeof...(Tᴺ) * 0>(args)};
-
-	return {{this, sizeof...(Tᴺ), static_cast<const void*>(str._head() - 0),
-	                              static_cast<const void*>(str._tail() - 1),
-	                              static_cast<const void*>(str._head() - 0)}};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::operator[](usize rhs) const noexcept -> handle<'L'>
-{
-	const txt str {std::get<sizeof...(Tᴺ) * 0>(args)};
-
-	needle<'L'> ptr {this, 0, static_cast<const void*>(str._head() - 0),
-	                          static_cast<const void*>(str._tail() - 1),
-	                          static_cast<const void*>(str._head() - 0)};
-
-	for (usize i {0}; i < rhs; ++i) ++ptr;
-
-	return {ptr};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::operator[](magic rhs) const noexcept -> handle<'R'>
-{
-	const txt str {std::get<sizeof...(Tᴺ) - 1>(args)};
-
-	needle<'R'> ptr {this, sizeof...(Tᴺ), static_cast<const void*>(str._head() - 0),
-	                                      static_cast<const void*>(str._tail() - 1),
-	                                      static_cast<const void*>(str._tail() - 1)};
-
-	// for (usize i {0}; i < rhs; ++i) ++ptr;
-
-	return {ptr};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::operator[](clamp rhs) const noexcept -> handle<'R'>
-{
-	const txt str {std::get<sizeof...(Tᴺ) - 1>(args)};
-
-	needle<'R'> ptr {this, sizeof...(Tᴺ), static_cast<const void*>(str._head() - 0),
-	                                      static_cast<const void*>(str._tail() - 1),
-	                                      static_cast<const void*>(str._tail() - 1)};
-
-	for (usize i {0}; i < rhs; ++i) ++ptr;
-
-	return {ptr};
-}
-
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator*() const noexcept -> codeᵖᵗ
-{
-	codeᵖᵗ out;
+	usize size {0};
 
 	[&]<usize... I>(std::index_sequence<I...>)
 	{
-		(
-			(ctx == I && [&]<typename Fˀ>(txt<Fˀ> elmt)
-			{
-				typedef typename Fˀ::codeᵘᵗ unitˀ;
+		([&]<typename Fˀ>(txt<Fˀ> e)
+		{
+			size += detail::ΔCU<F, Fˀ>(e._head(),
+			                           e._tail());
+		}
+		(txt {std::get<I>(args)}), ...);
+	}
+	(std::make_index_sequence<sizeof...(Tᴺ)>{});
 
-				if constexpr (S == 'L')
-				{
-					auto dir {Fˀ::next(static_cast<const unitˀ*>(ptr))};
-					Fˀ::decode(static_cast<const unitˀ*>(ptr), out, dir);
-				}
-				if constexpr (S == 'R')
-				{
-					auto dir {Fˀ::back(static_cast<const unitˀ*>(ptr))};
-					Fˀ::decode(static_cast<const unitˀ*>(ptr), out, dir);
-				}
-				return true; // T && T
-			}
-			(txt {std::get<I>(src->args)})
-		)
-		|| ...); // short-circuit chain reaction
+	// just enough..?
+	 out.spare(size);
+	out._SSO23(size);
+
+	auto* dest {out._head()};
+
+	[&]<usize... I>(std::index_sequence<I...>)
+	{
+		([&]<typename Fˀ>(txt<Fˀ> e)
+		{
+			dest += detail::copy<F, Fˀ>(dest, e._head(),
+			                                  e._tail());
+		}
+		(txt {std::get<I>(args)}), ...);
 	}
 	(std::make_index_sequence<sizeof...(Tᴺ)>{});
 
 	return out;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator++(   ) noexcept -> needle&
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::begin() const noexcept -> cursor<'L'>
 {
-	if ([this] -> bool { if constexpr (S == 'L') { return ptr < end; }
-	                     if constexpr (S == 'R') { return beg < ptr; } }
-	())
+	needle<'L'> out {this, MINᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴸᵀᴿ(MINᴵ, [&]<typename F>(txt<F> e)
 	{
-		[&]<usize... I>(std::index_sequence<I...>)
-		{
-			(
-				(ctx == I && [&]<typename Fˀ>(txt<Fˀ> elmt)
-				{
-					typedef typename Fˀ::codeᵘᵗ unitˀ;
+		out._CIᴼ(e);
+		// terminate
+		return true;
+	});
 
-					if constexpr (S == 'L')
-					{
-						const auto dir {Fˀ::next(static_cast<const unitˀ*>(ptr))};
-						ptr = static_cast<const char*>(ptr) + sizeof(unitˀ) * dir;
-					}
-					if constexpr (S == 'R')
-					{
-						const auto dir {Fˀ::back(static_cast<const unitˀ*>(ptr))};
-						ptr = static_cast<const char*>(ptr) + sizeof(unitˀ) * dir;
-					}
-					return true; // T && T
-				}
-				(txt {std::get<I>(src->args)})
-			)
-			|| ...); // short-circuit chain reaction
-		}
-		(std::make_index_sequence<sizeof...(Tᴺ)>{});
-	}
-	else [[unlikely]] // wrap..!
-	{
-		++ctx;
-
-		[&]<usize... I>(std::index_sequence<I...>)
-		{
-			(
-				(ctx == I && [&]<typename Fˀ>(txt<Fˀ> elmt)
-				{
-					typedef typename Fˀ::codeᵘᵗ unitˀ;
-
-					if constexpr (S == 'L')
-					{
-						ptr = beg = elmt._head() - 0;
-						      end = elmt._tail() - 1;
-					}
-					if constexpr (S == 'R')
-					{
-						      beg = elmt._head() - 0;
-						ptr = end = elmt._tail() - 1;
-					}
-					return true; // T && T
-				}
-				(txt {std::get<I>(src->args)})
-			)
-			|| ...); // short-circuit chain reaction
-		}
-		(std::make_index_sequence<sizeof...(Tᴺ)>{});
-	}
-
-	return *this;
+	return {out};
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator--(   ) noexcept -> needle&
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::end() const noexcept -> cursor<'L'>
 {
-	if ([this] -> bool { if constexpr (S == 'L') { return beg < ptr; }
-	                     if constexpr (S == 'R') { return ptr < end; } }
-	())
+	needle<'L'> out {this, MAXᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴿᵀᴸ(MAXᴵ, [&]<typename F>(txt<F> e)
 	{
-		[&]<usize... I>(std::index_sequence<I...>)
-		{
-			(
-				(ctx == I && [&]<typename Fˀ>(txt<Fˀ> elmt)
-				{
-					typedef typename Fˀ::codeᵘᵗ unitˀ;
+		out._HOᴺ(e);
+		// terminate
+		return true;
+	});
 
-					if constexpr (S == 'L')
-					{
-						const auto dir {Fˀ::back(static_cast<const unitˀ*>(ptr))};
-						ptr = static_cast<const char*>(ptr) + sizeof(unitˀ) * dir;
-					}
-					if constexpr (S == 'R')
-					{
-						const auto dir {Fˀ::next(static_cast<const unitˀ*>(ptr))};
-						ptr = static_cast<const char*>(ptr) + sizeof(unitˀ) * dir;
-					}
-					return true; // T && T
-				}
-				(txt {std::get<I>(src->args)})
-			)
-			|| ...); // short-circuit chain reaction
-		}
-		(std::make_index_sequence<sizeof...(Tᴺ)>{});
-	}
-	else [[unlikely]] // wrap..!
-	{
-		--ctx;
-
-		[&]<usize... I>(std::index_sequence<I...>)
-		{
-			(
-				(ctx == I && [&]<typename Fˀ>(txt<Fˀ> elmt)
-				{
-					typedef typename Fˀ::codeᵘᵗ unitˀ;
-
-					if constexpr (S == 'L')
-					{
-						      beg = elmt._head() - 0;
-						ptr = end = elmt._tail() - 1;
-					}
-					if constexpr (S == 'R')
-					{
-						ptr = beg = elmt._head() - 0;
-						      end = elmt._tail() - 1;
-					}
-					return true; // T && T
-				}
-				(txt {std::get<I>(src->args)})
-			)
-			|| ...); // short-circuit chain reaction
-		}
-		(std::make_index_sequence<sizeof...(Tᴺ)>{});
-	}
-
-	return *this;
+	return {out};
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator++(int) noexcept -> needle
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::rbegin() const noexcept -> cursor<'R'>
+{
+	needle<'R'> out {this, MAXᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴿᵀᴸ(MAXᴵ, [&]<typename F>(txt<F> e)
+	{
+		out._CIᴺ(e);
+		// terminate
+		return true;
+	});
+
+	return {out};
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::rend() const noexcept -> cursor<'R'>
+{
+	needle<'R'> out {this, MINᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴸᵀᴿ(MINᴵ, [&]<typename F>(txt<F> e)
+	{
+		out._HOᴼ(e);
+		// terminate
+		return true;
+	});
+
+	return {out};
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](usize rhs) const noexcept -> handle<'L'>
+{
+	needle<'L'> out {this, MINᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴸᵀᴿ(MINᴵ, [&]<typename F>(txt<F> e)
+	{
+		out._CIᴼ(e);
+		// terminate
+		return true;
+	});
+
+	for (usize i {0}; i < rhs; ++i)
+	{
+		++out; // pin-point haysack
+	}
+
+	return {out};
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](magic rhs) const noexcept -> handle<'R'>
+{
+	needle<'R'> out {this, MAXᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴿᵀᴸ(MAXᴵ, [&]<typename F>(txt<F> e)
+	{
+		out._CIᴺ(e);
+		// terminate
+		return true;
+	});
+
+	// for (usize i {0}; i < rhs; ++i)
+	// {
+	//     ++out; // pin-point haysack
+	// }
+
+	return {out};
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](clamp rhs) const noexcept -> handle<'R'>
+{
+	needle<'R'> out {this, MAXᴵ, nullptr,
+	                             nullptr,
+	                             nullptr};
+
+	_atᴿᵀᴸ(MAXᴵ, [&]<typename F>(txt<F> e)
+	{
+		out._CIᴺ(e);
+		// terminate
+		return true;
+	});
+
+	for (usize i {0}; i < rhs; ++i)
+	{
+		++out; // pin-point haysack
+	}
+
+	return {out};
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator==(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
+{
+	return std::ranges::equal(*this, txt {rhs});
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator==(const concat<Tᴹ...>& rhs) const noexcept -> bool
+{
+	return std::ranges::equal(*this, rhs);
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator!=(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
+{
+	return !std::ranges::equal(*this, txt {rhs});
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator!=(const concat<Tᴹ...>& rhs) const noexcept -> bool
+{
+	return !std::ranges::equal(*this, rhs);
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator+(auto&& rhs) const& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; }
+{
+	return std::make_from_tuple<concat<Tᴺ..., decltype(rhs)>>(std::tuple_cat(args, std::forward_as_tuple(rhs)));
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator+(const concat<Tᴹ...>& rhs) const& noexcept -> concat<Tᴺ..., Tᴹ...>
+{
+	return std::make_from_tuple<concat<Tᴺ..., Tᴹ...>>(std::tuple_cat(args, rhs.args));
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator+(auto&& rhs) const&& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; }
+{
+	return std::make_from_tuple<concat<Tᴺ..., decltype(rhs)>>(std::tuple_cat(args, std::forward_as_tuple(rhs)));
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator+(const concat<Tᴹ...>& rhs) const&& noexcept -> concat<Tᴺ..., Tᴹ...>
+{
+	return std::make_from_tuple<concat<Tᴺ..., Tᴹ...>>(std::tuple_cat(args, rhs.args));
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::_atᴸᵀᴿ(const slot& i, auto&& fn) const // typeof(i) := ref enables LTR fall-through sort of mechanism
+// (optional) error-free (contract) interface
+noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+{
+	constexpr const auto N {sizeof...(Tᴺ) * 0};
+
+	[&]<usize... I>(std::index_sequence<I...>)
+	{
+		((i == N + I && // short-circuit; INDEX
+		fn(txt {std::get<N + I>(args)})) || ...);
+	}
+	(std::make_index_sequence<sizeof...(Tᴺ)>{});
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::_atᴿᵀᴸ(const slot& i, auto&& fn) const // typeof(i) := ref enables RTL fall-through sort of mechanism
+// (optional) error-free (contract) interface
+noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+{
+	constexpr const auto N {sizeof...(Tᴺ) - 1};
+
+	[&]<usize... I>(std::index_sequence<I...>)
+	{
+		((i == N - I && // short-circuit; INDEX
+		fn(txt {std::get<N - I>(args)})) || ...);
+	}
+	(std::make_index_sequence<sizeof...(Tᴺ)>{});
+}
+
+#pragma endregion cat
+#pragma    region cat::needle
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator*() const noexcept -> codeᵖᵗ
+{
+	assert(ctx >= src->MINᴵ);
+	assert(ctx <= src->MAXᴵ);
+
+	if constexpr (S == 'L')
+	{
+		codeᵖᵗ out;
+
+		src->_atᴸᵀᴿ(ctx, [&]<typename F>(txt<F> e)
+		{
+			typedef typename F::codeᵘᵗ unit;
+
+			auto dir {F::next(static_cast<const unit*>(ptr))};
+			F::decode(static_cast<const unit*>(ptr), out, dir);
+
+			// terminate
+			return true;
+		});
+
+		return out;
+	}
+	if constexpr (S == 'R')
+	{
+		codeᵖᵗ out;
+
+		src->_atᴿᵀᴸ(ctx, [&]<typename F>(txt<F> e)
+		{
+			typedef typename F::codeᵘᵗ unit;
+
+			auto dir {F::back(static_cast<const unit*>(ptr))};
+			F::decode(static_cast<const unit*>(ptr), out, dir);
+
+			// terminate
+			return true;
+		});
+
+		return out;
+	}
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator++(   ) noexcept -> needle&
+{
+	if constexpr (S == 'L')
+	{
+		if (ptr != end) [[likely]]
+		{
+			src->_atᴸᵀᴿ(ctx, [&]<typename F>(txt<F> e)
+			{
+				typedef typename F::codeᵘᵗ unit;
+
+				auto dir {F::next(static_cast<const unit*>(ptr))};
+				ptr = static_cast<const unit*>(ptr) + dir; // > 0
+
+				// terminate
+				return true;
+			});
+		}
+		else if (ctx != src->MAXᴵ)
+		{
+			++ctx;
+
+			src->_atᴸᵀᴿ(ctx, [&]<typename F>(txt<F> e)
+			{
+				if (e.size() == 0) return ++ctx, false;
+
+				/**/ if (ctx == src->MAXᴵ) { _HOᴼ(e); }
+				else if (ctx != src->MAXᴵ) { _CIᴼ(e); }
+
+				// terminate
+				return true;
+			});
+		}
+
+		return *this;
+	}
+	if constexpr (S == 'R')
+	{
+		if (ptr != beg) [[likely]]
+		{
+			src->_atᴿᵀᴸ(ctx, [&]<typename F>(txt<F> e)
+			{
+				typedef typename F::codeᵘᵗ unit;
+
+				auto dir {F::back(static_cast<const unit*>(ptr))};
+				ptr = static_cast<const unit*>(ptr) + dir; // < 0
+
+				// terminate
+				return true;
+			});
+		}
+		else if (ctx == src->MINᴵ)
+		{
+			--ctx;
+
+			src->_atᴿᵀᴸ(ctx, [&]<typename F>(txt<F> e)
+			{
+				if (e.size() == 0) return --ctx, false;
+
+				/**/ if (ctx == src->MINᴵ) { _HOᴺ(e); }
+				else if (ctx != src->MINᴵ) { _CIᴺ(e); }
+
+				// terminate
+				return true;
+			});
+		}
+
+		return *this;
+	}
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator--(   ) noexcept -> needle&
+{
+	if constexpr (S == 'L')
+	{
+		if (ptr != beg) [[likely]]
+		{
+			src->_atᴸᵀᴿ(ctx, [&]<typename F>(txt<F> e)
+			{
+				typedef typename F::codeᵘᵗ unit;
+
+				auto dir {F::back(static_cast<const unit*>(ptr))};
+				ptr = static_cast<const unit*>(ptr) + dir; // < 0
+
+				// terminate
+				return true;
+			});
+		}
+		else if (ctx != src->MINᴵ)
+		{
+			--ctx;
+
+			src->_atᴸᵀᴿ(ctx, [&]<typename F>(txt<F> e)
+			{
+				if (e.size() == 0) return --ctx, false;
+
+				_CIᴺ(e); // always closed interval ptr
+
+				// terminate
+				return true;
+			});
+		}
+
+		return *this;
+	}
+	if constexpr (S == 'R')
+	{
+		if (ptr != end) [[likely]]
+		{
+			src->_atᴿᵀᴸ(ctx, [&]<typename F>(txt<F> e)
+			{
+				typedef typename F::codeᵘᵗ unit;
+
+				auto dir {F::next(static_cast<const unit*>(ptr))};
+				ptr = static_cast<const unit*>(ptr) + dir; // > 0
+
+				// terminate
+				return true;
+			});
+		}
+		else if (ctx != src->MAXᴵ)
+		{
+			++ctx;
+
+			src->_atᴿᵀᴸ(ctx, [&]<typename F>(txt<F> e)
+			{
+				if (e.size() == 0) return ++ctx, false;
+
+				_CIᴼ(e); // always closed interval ptr
+
+				// terminate
+				return true;
+			});
+		}
+
+		return *this;
+	}
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator++(int) noexcept -> needle
 {
 	const auto copy {*this};
 	              ++(*this);
@@ -1019,15 +1130,15 @@ template <typename _, typename F> template <typename... Tᴺ> template <char S> 
 	return copy;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator--(int) noexcept -> needle
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator--(int) noexcept -> needle
 {
 	const auto copy {*this};
-	              ++(*this);
+	              --(*this);
 
 	return copy;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator==(const needle& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator==(const needle& rhs) const noexcept -> bool
 {
 	return src == rhs.src
 	       &&
@@ -1036,7 +1147,7 @@ template <typename _, typename F> template <typename... Tᴺ> template <char S> 
 	       ptr == rhs.ptr;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::needle<S>::operator!=(const needle& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator!=(const needle& rhs) const noexcept -> bool
 {
 	return src != rhs.src
 	       ||
@@ -1045,39 +1156,105 @@ template <typename _, typename F> template <typename... Tᴺ> template <char S> 
 	       ptr != rhs.ptr;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr x69::API::cstr<_, F>::concat<Tᴺ...>::handle<S>::operator x69::codeᵖᵗ() const noexcept // getter..?
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_HOᴼ(txt<F> inˀ) noexcept -> void
+{
+	if constexpr (S == 'L')
+	{
+		ptr = beg = inˀ._head();
+		      end = inˀ._tail();
+	}
+	if constexpr (S == 'R')
+	{
+		ptr = beg = inˀ._head();
+		      end = inˀ._tail();
+	}
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_HOᴺ(txt<F> inˀ) noexcept -> void
+{
+	if constexpr (S == 'L')
+	{
+		      beg = inˀ._head();
+		ptr = end = inˀ._tail();
+	}
+	if constexpr (S == 'R')
+	{
+		      beg = inˀ._head();
+		ptr = end = inˀ._tail();
+	}
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_CIᴼ(txt<F> inˀ) noexcept -> void
+{
+	if constexpr (S == 'L')
+	{
+		// [!] transform half-open into closed-interval
+		ptr = beg = inˀ._head()                       ;
+		      end = inˀ._tail() + F::back(inˀ._tail());
+	}
+	if constexpr (S == 'R')
+	{
+		// [!] transform half-open into closed-interval
+		ptr = beg = inˀ._head() + F::next(inˀ._head());
+		      end = inˀ._tail()                       ;
+	}
+}
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_CIᴺ(txt<F> inˀ) noexcept -> void
+{
+	if constexpr (S == 'L')
+	{
+		// [!] transform half-open into closed-interval
+		      beg = inˀ._head()                       ;
+		ptr = end = inˀ._tail() + F::back(inˀ._tail());
+	}
+	if constexpr (S == 'R')
+	{
+		// [!] transform half-open into closed-interval
+		      beg = inˀ._head() + F::next(inˀ._head());
+		ptr = end = inˀ._tail()                       ;
+	}
+}
+
+#pragma endregion cat::needle
+#pragma    region cat::handle
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr x69::API::concat<Tᴺ...>::handle<S>::operator x69::codeᵖᵗ() const&& noexcept // getter..?
 {
 	return *ptr;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::handle<S>::operator==(codeᵖᵗ rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::handle<S>::operator==(codeᵖᵗ rhs) const&& noexcept -> bool
 {
 	return *ptr == rhs;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::handle<S>::operator!=(codeᵖᵗ rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::handle<S>::operator!=(codeᵖᵗ rhs) const&& noexcept -> bool
 {
 	return *ptr != rhs;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator*() const noexcept -> value_type
+#pragma endregion cat::handle
+#pragma    region cat::cursor
+
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator*() const noexcept -> value_type
 {
 	return *ptr;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator++(   ) noexcept -> cursor&
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator++(   ) noexcept -> cursor&
 {
 	       ++ptr;
 	return *this;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator--(   ) noexcept -> cursor&
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator--(   ) noexcept -> cursor&
 {
 	       --ptr;
 	return *this;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator++(int) noexcept -> cursor
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator++(int) noexcept -> cursor
 {
 	const auto copy {*this};
 	              ++(*this);
@@ -1085,7 +1262,7 @@ template <typename _, typename F> template <typename... Tᴺ> template <char S> 
 	return copy;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator--(int) noexcept -> cursor
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator--(int) noexcept -> cursor
 {
 	const auto copy {*this};
 	              --(*this);
@@ -1093,18 +1270,18 @@ template <typename _, typename F> template <typename... Tᴺ> template <char S> 
 	return copy;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator==(const cursor& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator==(const cursor& rhs) const noexcept -> bool
 {
 	return ptr == rhs.ptr;
 }
 
-template <typename _, typename F> template <typename... Tᴺ> template <char S> constexpr auto x69::API::cstr<_, F>::concat<Tᴺ...>::cursor<S>::operator!=(const cursor& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator!=(const cursor& rhs) const noexcept -> bool
 {
 	return ptr != rhs.ptr;
 }
 
-#pragma endregion ::concat
-#pragma    region ::detail
+#pragma endregion cat::cursor
+#pragma    region detail
 
 template <typename Fᵒᵘᵗ> constexpr auto x69::detail::ΔCU(const typename Fᵒᵘᵗ::codeᵘᵗ* head,
                                                          const typename Fᵒᵘᵗ::codeᵘᵗ* tail) noexcept -> usize
@@ -1195,15 +1372,15 @@ template <typename Fᵒᵘᵗ,
 		}
 		else if (dest < head)
 		{
-			//          head         tail
-			//          ↓            ↓
-			//┌───┬─────┬────────────┬───┐
-			//│ ? │ gap │ [[buffer]] │ ? │
-			//├───┼─────┴──────┬─────┼───┤
-			//│ ? │ [[buffer]] │ gap │ ? │
-			//└───┴────────────┴─────┴───┘
-			//    ↑            ↑
-			//    dest         last
+			//           head         tail
+			//           ↓            ↓
+			// ┌───┬─────┬────────────┬───┐
+			// │ ? │ gap │ [[buffer]] │ ? │
+			// ├───┼─────┴──────┬─────┼───┤
+			// │ ? │ [[buffer]] │ gap │ ? │
+			// └───┴────────────┴─────┴───┘
+			//     ↑            ↑
+			//     dest         last
 
 			const auto N {tail - head};
 
@@ -1215,15 +1392,15 @@ template <typename Fᵒᵘᵗ,
 		}
 		else if (dest > head)
 		{
-			//    head         tail
-			//    ↓            ↓
-			//┌───┬────────────┬─────┬───┐
-			//│ ? │ [[buffer]] │ gap │ ? │
-			//├───┼─────┬──────┴─────┼───┤
-			//│ ? │ gap │ [[buffer]] │ ? │
-			//└───┴─────┴────────────┴───┘
-			//          ↑            ↑
-			//          dest         last
+			//     head         tail
+			//     ↓            ↓
+			// ┌───┬────────────┬─────┬───┐
+			// │ ? │ [[buffer]] │ gap │ ? │
+			// ├───┼─────┬──────┴─────┼───┤
+			// │ ? │ gap │ [[buffer]] │ ? │
+			// └───┴─────┴────────────┴───┘
+			//           ↑            ↑
+			//           dest         last
 
 			const auto N {tail - head};
 
@@ -1362,7 +1539,7 @@ template <typename Fˡʰˢ,
 				return false;
 			}
 		}
-		return true;
+		return rhs == rhsN;
 	}
 	if constexpr (!std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
 	{
@@ -1430,7 +1607,7 @@ template <typename Fˡʰˢ,
 		const unit* lhs {lhsN};
 		const unit* rhs {rhsN};
 
-		for (; lhs != lhs0 && rhs != rhs0; lhs -= 1,
+		for (; lhs0 <= lhs && rhs0 <= rhs; lhs -= 1,
 		                                   rhs -= 1)
 		{
 			if (*lhs != *rhs)
@@ -1438,7 +1615,7 @@ template <typename Fˡʰˢ,
 				return false;
 			}
 		}
-		return rhs == rhs0;
+		return rhs < rhs0;
 	}
 	if constexpr (!std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
 	{
@@ -1459,7 +1636,7 @@ template <typename Fˡʰˢ,
 		typename Fˡʰˢ::stride dirˡ;
 		typename Fʳʰˢ::stride dirʳ;
 
-		for (; lhs != lhs0 && rhs != rhs0; lhs += dirˡ,
+		for (; lhs0 <= lhs && rhs0 <= rhs; lhs += dirˡ,
 		                                   rhs += dirʳ)
 		{
 			/*&*/ dirˡ = Fˡʰˢ::back(lhs);
@@ -1473,7 +1650,7 @@ template <typename Fˡʰˢ,
 				return false;
 			}
 		}
-		return rhs == rhs0;
+		return rhs < rhs0;
 	}
 }
 
@@ -1655,9 +1832,9 @@ template <typename Fˡʰˢ,
           typename Fʳʰˢ> constexpr auto x69::detail::search(const typename Fˡʰˢ::codeᵘᵗ* lhs0, const typename Fˡʰˢ::codeᵘᵗ* lhsN,
                                                             const typename Fʳʰˢ::codeᵘᵗ* rhs0, const typename Fʳʰˢ::codeᵘᵗ* rhsN, auto&& fn)
 // info {error-free} & {interface}
-noexcept(std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
-                                                   const typename Fʳʰˢ::codeᵘᵗ*>) -> void requires (std::is_invocable_r_v<bool, decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
-                                                                                                                                              const typename Fʳʰˢ::codeᵘᵗ*>)
+noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
+                                                    const typename Fʳʰˢ::codeᵘᵗ*>) -> void requires (std::is_invocable_r_v<bool, decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
+                                                                                                                                               const typename Fʳʰˢ::codeᵘᵗ*>)
 {
 	if constexpr (std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
 	{
@@ -1677,7 +1854,7 @@ noexcept(std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code�
 			return; // skip
 		}
 
-		if (lhsL >= rhsL) // exccessive..?
+		if (lhsL < rhsL) // exccessive..?
 		{
 			return; // skip
 		}
@@ -1741,19 +1918,19 @@ noexcept(std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code�
 			typename Fˡʰˢ::stride dirˡ;
 			typename Fʳʰˢ::stride dirʳ;
 
-			codeᵖᵗ lhsV;
+			codeᵖᵗ lhsO;
 			codeᵖᵗ rhsV;
 
 			for (lhs = ptr, rhs = rhs0; lhs < lhsN && rhs < rhsN; lhs += dirˡ,
 			                                                      rhs += dirʳ)
 			{
 				/*&*/ dirˡ = Fˡʰˢ::next(lhs);
-				Fˡʰˢ::decode(lhs, lhsV, dirˡ);
+				Fˡʰˢ::decode(lhs, lhsO, dirˡ);
 
 				/*&*/ dirʳ = Fʳʰˢ::next(rhs);
 				Fʳʰˢ::decode(rhs, rhsV, dirʳ);
 
-				if (lhsV != rhsV) { break; }
+				if (lhsO != rhsV) { break; }
 			}
 
 			if (rhs != rhsN)
@@ -1779,8 +1956,7 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 
 	const unit* dest {head};
 
-	   for (usize i {0x0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	// for (usize i {0x0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	for (usize i {0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
 
 	assert(head <= dest);
 	assert(dest <= tail);
@@ -1795,8 +1971,7 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 
 	/*&*/ unit* dest {head};
 
-	   for (usize i {0x0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	// for (usize i {0x0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	for (usize i {0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
 
 	assert(head <= dest);
 	assert(dest <= tail);
@@ -1811,8 +1986,7 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 
 	const unit* dest {tail};
 
-	// for (usize i {0x0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	// for (usize i {0x0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	// for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
 
 	assert(head <= dest);
 	assert(dest <= tail);
@@ -1827,8 +2001,7 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 
 	/*&*/ unit* dest {tail};
 
-	// for (usize i {0x0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	// for (usize i {0x0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	// for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
 
 	assert(head <= dest);
 	assert(dest <= tail);
@@ -1843,8 +2016,7 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 
 	const unit* dest {tail};
 
-	// for (usize i {0x0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	   for (usize i {0x0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
 
 	assert(head <= dest);
 	assert(dest <= tail);
@@ -1859,8 +2031,7 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 
 	/*&*/ unit* dest {tail};
 
-	// for (usize i {0x0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	   for (usize i {0x0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
 
 	assert(head <= dest);
 	assert(dest <= tail);
@@ -1868,59 +2039,20 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	return dest;
 }
 
-template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>
-{
-	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
-	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
-
-	const unit* ptrN {tail};
-
-	for (usize i {0x0}; i < end && head < ptrN; ++i) { ptrN += Fᵒᵘᵗ::back(ptrN); }
-
-	const unit* ptr0 {ptrN};
-
-	for (usize i {end}; i < beg && head < ptr0; ++i) { ptr0 += Fᵒᵘᵗ::back(ptr0); }
-
-	assert(head <= ptr0);
-	assert(ptr0 <= tail);
-	assert(head <= ptrN);
-	assert(ptrN <= tail);
-
-	return {ptr0, ptrN};
-}
-
-template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, magic end) noexcept -> txt<Fᵒᵘᵗ>
-{
-	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
-	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
-
-	const unit* ptr0 {tail};
-
-	for (usize i {0x0}; i < beg && head < ptr0; ++i) { ptr0 += Fᵒᵘᵗ::back(ptr0); }
-
-	const unit* ptrN {tail};
-
-	assert(head <= ptr0);
-	assert(ptr0 <= tail);
-	assert(head <= ptrN);
-	assert(ptrN <= tail);
-
-	return {ptr0, ptrN};
-}
-
-template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>
+template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, usize end) noexcept -> txt<Fᵒᵘᵗ>
 {
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
 	const unit* ptr0 {head};
 
-	for (usize i {0x0}; i < beg && ptr0 < tail; ++i) { ptr0 += Fᵒᵘᵗ::next(ptr0); }
+	for (usize i { 0 }; i < beg && ptr0 < tail; ++i) { ptr0 += Fᵒᵘᵗ::next(ptr0); }
 
-	const unit* ptrN {tail};
+	const unit* ptrN {ptr0};
 
-	for (usize i {0x0}; i < end && head < ptrN; ++i) { ptrN += Fᵒᵘᵗ::back(ptrN); }
+	for (usize i {beg}; i < end && ptrN < tail; ++i) { ptrN += Fᵒᵘᵗ::next(ptrN); }
 
+	assert(ptr0 <= ptrN);
 	assert(head <= ptr0);
 	assert(ptr0 <= tail);
 	assert(head <= ptrN);
@@ -1936,10 +2068,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 
 	const unit* ptr0 {head};
 
-	for (usize i {0x0}; i < beg && ptr0 < tail; ++i) { ptr0 += Fᵒᵘᵗ::next(ptr0); }
+	for (usize i { 0 }; i < beg && ptr0 < tail; ++i) { ptr0 += Fᵒᵘᵗ::next(ptr0); }
 
 	const unit* ptrN {tail};
 
+	assert(ptr0 <= ptrN);
 	assert(head <= ptr0);
 	assert(ptr0 <= tail);
 	assert(head <= ptrN);
@@ -1948,19 +2081,20 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	return {ptr0, ptrN};
 }
 
-template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, usize end) noexcept -> txt<Fᵒᵘᵗ>
+template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>
 {
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
 	const unit* ptr0 {head};
 
-	for (usize i {0x0}; i < beg && ptr0 < tail; ++i) { ptr0 += Fᵒᵘᵗ::next(ptr0); }
+	for (usize i { 0 }; i < beg && ptr0 < tail; ++i) { ptr0 += Fᵒᵘᵗ::next(ptr0); }
 
-	const unit* ptrN {ptr0};
+	const unit* ptrN {tail};
 
-	for (usize i {beg}; i < end && ptrN < tail; ++i) { ptrN += Fᵒᵘᵗ::next(ptrN); }
+	for (usize i { 0 }; i < end && ptr0 < ptrN; ++i) { ptrN += Fᵒᵘᵗ::back(ptrN); }
 
+	assert(ptr0 <= ptrN);
 	assert(head <= ptr0);
 	assert(ptr0 <= tail);
 	assert(head <= ptrN);
@@ -1969,4 +2103,45 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	return {ptr0, ptrN};
 }
 
-#pragma    endregion ::detail
+template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, magic end) noexcept -> txt<Fᵒᵘᵗ>
+{
+	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
+	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
+
+	const unit* ptr0 {tail};
+
+	for (usize i { 0 }; i < beg && head < ptr0; ++i) { ptr0 += Fᵒᵘᵗ::back(ptr0); }
+
+	const unit* ptrN {tail};
+
+	assert(ptr0 <= ptrN);
+	assert(head <= ptr0);
+	assert(ptr0 <= tail);
+	assert(head <= ptrN);
+	assert(ptrN <= tail);
+
+	return {ptr0, ptrN};
+}
+
+template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>
+{
+	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
+	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
+
+	const unit* ptrN {tail};
+
+	for (usize i { 0 }; i < end && head < ptrN; ++i) { ptrN += Fᵒᵘᵗ::back(ptrN); }
+
+	const unit* ptr0 {ptrN};
+
+	for (usize i {end}; i < beg && head < ptr0; ++i) { ptr0 += Fᵒᵘᵗ::back(ptr0); }
+
+	assert(ptr0 <= ptrN);
+	assert(head <= ptr0);
+	assert(ptr0 <= tail);
+	assert(head <= ptrN);
+	assert(ptrN <= tail);
+	return {ptr0, ptrN};
+}
+
+#pragma endregion detail

@@ -1,7 +1,7 @@
 # https://lldb.llvm.org/use/variable.html
 
 type format add -C no -f b x69::WORD
-type format add -C no -f b x69::BYTE
+type format add -C no -f b x69::byte
 
 type format add -C no -f f x69::f32
 type format add -C no -f f x69::f64

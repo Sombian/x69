@@ -1,9 +1,9 @@
+.zed/debug.json
+
 build/
 out/
 
 .cache/
 .vs/
-
-.zed/debug.json
 
 compile_commands.json

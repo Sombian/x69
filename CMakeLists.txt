@@ -1,13 +1,18 @@
 cmake_minimum_required(VERSION 3.10)
 
+include(CheckSourceRuns)
+
 set(CMAKE_POLICY_DEFAULT_CMP0000 NEW)
 set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
 
-project(x69 LANGUAGES C CXX)
+project(x69 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_COLOR_MAKEFILE ON)
+set(CMAKE_COLOR_DIAGNOSTICS ON)
 
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
@@ -24,12 +29,39 @@ set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_OBJECTS 0)
 set(CMAKE_C_USE_RESPONSE_FILE_FOR_INCLUDES 0)
 set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_INCLUDES 0)
 
-add_compile_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:MSVC>>:/utf-8;/Wall;/permissive-;/fsanitize=address>"
-                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU>>:-g;-Wall;-Wextra;-Wpedantic;-Wcast-align;-Wshadow>"
-                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:Clang>>:-g;-Wall;-Wextra;-Wpedantic;-Wcast-align;-Wshadow>")
+add_compile_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:MSVC>>:/Zi;/JMC;/W4;/sdl;/GS;/RTC1;/utf-8>"
+                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU,Clang>>:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
 
-# add_link_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU>>:-fuse-ld=lld>"
-#                  "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:Clang>>:-fuse-ld=lld>")
+foreach(FLAG fuzzer;
+             address;
+             undefined)
+	# ^^^^
+	if(MSVC)
+		set(argv "/fsanitize=${FLAG}")
+	else()
+		set(argv "-fsanitize=${FLAG}")
+	endif()
+
+	set(CMAKE_REQUIRED_FLAGS "${argv}")
+
+	check_source_runs(CXX [[
+	// enable ASan
+	int main(void)
+	{
+		return 0;
+	}
+	]] ASAN_${FLAG}) # := 0/1
+
+	if(ASAN_${FLAG})
+		# (global) enable ASan..?
+		add_link_options("${argv}")
+		add_compile_options("${argv}")
+
+		message(STATUS "/fsanitize=${FLAG}: ON")
+	else()
+		message(STATUS "/fsanitize=${FLAG}: OFF")
+	endif()
+endforeach()
 
 file(GLOB GIT_MOD FOLLOW_SYMLINKS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/pkg/*")
 file(GLOB x69_MOD FOLLOW_SYMLINKS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*")
@@ -43,14 +75,11 @@ add_library(CLANGD_FIX OBJECT EXCLUDE_FROM_ALL)
 if(EXISTS "${CMAKE_BINARY_DIR}/compile_commands.json")
 	# fix; CLANGD compile_commands.json discovery
 	file(COPY_FILE "${CMAKE_BINARY_DIR}/compile_commands.json"
-	               "${CMAKE_SOURCE_DIR}/compile_commands.json"
-	               # skip unnecessary file copies
-	               ONLY_IF_DIFFERENT INPUT_MAY_BE_RECENT)
+	               "${CMAKE_SOURCE_DIR}/compile_commands.json")
 endif()
 
-target_compile_options(CLANGD_FIX PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zs>
-                                          $<$<CXX_COMPILER_ID:GNU>:-fsyntax-only>
-                                          $<$<CXX_COMPILER_ID:Clang>:-fsyntax-only>)
+target_compile_options(CLANGD_FIX PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zs> # for MSVC
+                                          $<$<CXX_COMPILER_ID:GNU,Clang>:-fsyntax-only>)
 
 function(x69_init_feat PKG)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${PKG})
@@ -92,9 +121,8 @@ function(x69_init_test PKG)
 	add_executable(test_${PKG} "${DIR}/test.cpp")
 	target_link_libraries(test_${PKG} PRIVATE ${PKG})
 
-	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp>
-	                                           $<$<CXX_COMPILER_ID:GNU>:-include;x69/${PKG}.hpp>
-	                                           $<$<CXX_COMPILER_ID:Clang>:-include;x69/${PKG}.hpp>)
+	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp> # for MSVC
+	                                           $<$<CXX_COMPILER_ID:GNU,Clang>:-include x69/${PKG}.hpp>)
 
 	set_target_properties(test_${PKG} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                             VS_GLOBAL_EnableClangTidyCodeAnalysis true
@@ -104,9 +132,9 @@ function(x69_init_test PKG)
 	if(MSVC)
 		get_filename_component(_ "${CMAKE_CXX_COMPILER}" DIRECTORY)
 
-		add_custom_command(TARGET test_${PKG} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different # [!] deferred file copy
+		add_custom_command(TARGET test_${PKG} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different # deferred file copy..?
 		                                                 "${_}/clang_rt.asan_dynamic-x86_64.dll" $<TARGET_FILE_DIR:test_${PKG}>
-		                                                 COMMENT "Copying MSVC::AddressSanitizer DLL") # [!] why must I manually...
+		                                                 COMMENT "[!] Copying > AddressSanitizer.dll") # why must I manually..?
 	endif()
 endfunction()
 
@@ -121,7 +149,7 @@ foreach(PATH ${GIT_MOD})
 
 		add_subdirectory(${PATH} SYSTEM)
 
-		message(STATUS "use (${NAME})")
+		# message(STATUS "use (${NAME})")
 	endif()
 endforeach()
 
@@ -133,7 +161,7 @@ foreach(PATH ${x69_MOD})
 		x69_init_feat(${NAME}) # expands
 		x69_init_test(${NAME}) # expands
 
-		message(STATUS "pkg {x69::${NAME}}")
+		message(STATUS "init {x69::${NAME}}")
 	endif()
 endforeach()
 
@@ -205,7 +233,10 @@ set(DEBUG_TASK [=[
 ]=])
 set(DEBUG_JSON "")
 
-foreach(ITEM gcc;msvc;clang)
+foreach(ITEM gcc;
+             msvc;
+             clang)
+	# ^^^^
 	foreach(PATH ${x69_MOD})
 		if(IS_DIRECTORY ${PATH})
 			  get_filename_component(NAME ${PATH} NAME)

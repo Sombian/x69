@@ -4,26 +4,31 @@
 #include "x69/str.hpp"
 //───────────────────"
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str(auto&& init) noexcept requires requires { txt {init}; } : str()
+#pragma    region str
+
+template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str(auto&& init) noexcept requires requires { txt {init}; } : str()
 {
-	*this = init; // allows txt<Fˣ>, and anything thereof; for more, see txt<?>
+	*this = init; // from txt<Fˣ>, and anything thereof; for more, see txt<?>
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str::str() noexcept
+template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str::str() noexcept
+#ifndef NDEBUG // (for debug builds)
+: small {    } // (                )
+#endif         // (                )
 {
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
-		small[0b0] = (   '\0'   );
-		bytes[RMB] = (MAX << 0b1);
+		small[ 0 ] =        0;
+		bytes[RMB] = MAX << 1;
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
-		small[0b0] = (   '\0'   );
-		bytes[RMB] = (MAX << 0b0);
+		small[ 0 ] =        0;
+		bytes[RMB] = MAX << 0;
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str::~str() noexcept
+template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str::~str() noexcept
 {
 	if (_mode() != SSO)
 	{
@@ -34,18 +39,18 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str::~str() n
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str(const str& lval) noexcept : str()
+template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str(const str& lval) noexcept : str()
 {
 	if (this == &lval) [[unlikely]] return;
 
-	spare(lval.size());
-	_SSOᴺ(lval.size());
+	 spare(lval.size());
+	_SSO23(lval.size());
 
 	detail::copy<F, F>(_head(), lval._head(),
 	                            lval._tail());
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str(/*&*/ str&& rval) noexcept : str()
+template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str(/*&*/ str&& rval) noexcept : str()
 {
 	if (this == &rval) [[unlikely]] return;
 
@@ -53,12 +58,12 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr x69::str<F, A>::str(/*&*/ str
 	          rval.bytes);
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator=(const str& lval) noexcept -> str&
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=(const str& lval) noexcept -> str&
 {
 	if (this == &lval) [[unlikely]] return *this;
 
-	spare(lval.size());
-	_SSOᴺ(lval.size());
+	 spare(lval.size());
+	_SSO23(lval.size());
 
 	detail::copy<F, F>(_head(), lval._head(),
 	                            lval._tail());
@@ -66,7 +71,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 	return *this;
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator=(/*&*/ str&& rval) noexcept -> str&
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=(/*&*/ str&& rval) noexcept -> str&
 {
 	if (this == &rval) [[unlikely]] return *this;
 
@@ -76,47 +81,47 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 	return *this;
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator[](usize rhs) const noexcept -> handleᶠⁱⁿ<'L'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usize rhs) const noexcept -> handleᶠⁱⁿ<'L'>
 {
 	return super::operator[](rhs);
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator[](usize rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'L'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usize rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'L'>
 {
 	return {super::operator[](rhs), this};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator[](magic rhs) const noexcept -> handleᶠⁱⁿ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](magic rhs) const noexcept -> handleᶠⁱⁿ<'R'>
 {
 	return super::operator[](rhs);
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator[](magic rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](magic rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
 {
 	return {super::operator[](rhs), this};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) const noexcept -> handleᶠⁱⁿ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) const noexcept -> handleᶠⁱⁿ<'R'>
 {
 	return super::operator[](rhs);
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
 {
 	return {super::operator[](rhs), this};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>
+template <typename F, typeᵃʳᵍˢ A> template <x69::usize N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>
 {
 	return super::template it<N>();
 }
 
-template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>
+template <typename F, typeᵃʳᵍˢ A> template <x69::usize N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>
 {
 	return {{{_head(), _tail()}, this}, 0};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; }
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; }
 {
 	[this]<typename Fˀ>(txt<Fˀ> inˀ)
 	{
@@ -131,7 +136,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 			detail::copy<F, Fˀ>(_head(), rhs0,
 			                             rhsN);
 
-			_SSOᴺ(rhsL);
+			_SSO23(rhsL);
 		};
 
 		if constexpr (std::is_same_v<F, Fˀ>)
@@ -160,7 +165,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 	return *this;
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; }
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; }
 {
 	// delegate to lvalue ver. oper
 	static_cast<str&>(*this) = rhs;
@@ -168,7 +173,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 	return *this;
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator+=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; }
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator+=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; }
 {
 	[this]<typename Fˀ>(txt<Fˀ> inˀ)
 	{
@@ -178,12 +183,16 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 			const auto sumL {super::size() + detail::ΔCU<F, Fˀ>(rhs0,
 			                                                    rhsN)};
 
-			spare(sumL);
+			// amortized O(1)
+			if (space() < sumL) [[likely]] // 99%..?
+			{
+				spare(std::max(sumL, space() * 2));
+			}
 
 			detail::copy<F, Fˀ>(_tail(), rhs0,
 			                             rhsN);
 
-			_SSOᴺ(sumL);
+			_SSO23(sumL);
 		};
 
 		if constexpr (std::is_same_v<F, Fˀ>)
@@ -212,7 +221,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 	return *this;
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator+=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; }
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator+=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; }
 {
 	// delegate to lvalue ver. oper
 	static_cast<str&>(*this) += rhs;
@@ -220,11 +229,12 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::operator
 	return *this;
 }
 
-#pragma    region ${SSO23}
+#pragma endregion str
+#pragma    region str::SSO23
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_mode() const noexcept -> mode
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_mode() const noexcept -> mode
 {
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
 		// given (v := 0b10000000'11000000'11110000)
 		// ┌───[byte]────┬───[byte]────┬───[byte]────┐
@@ -233,7 +243,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_mode() 
 		//   MSB       LSB
 		return static_cast<mode>(bytes[RMB] & 0b00000001);
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
 		// given (v := 0b10000000'11000000'11110000)
 		// ┌───[byte]────┬───[byte]────┬───[byte]────┐
@@ -244,59 +254,59 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_mode() 
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_head() const noexcept -> const unit*
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_head() const noexcept -> const unit*
 {
 	return const_cast<str&>(*this)._head();
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_head() /*&*/ noexcept -> /*&*/ unit*
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_head() /*&*/ noexcept -> /*&*/ unit*
 {
 	typedef std::decay_t<decltype(bytes[0])> small_t;
 	typedef std::decay_t<decltype(usize{0})> large_t;
 
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
 		return _mode() == SSO ? &small     [0]
 		                      : &large.head[0];
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
 		return _mode() == SSO ? &small     [0]
 		                      : &large.head[0];
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_tail() const noexcept -> const unit*
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_tail() const noexcept -> const unit*
 {
 	return const_cast<str&>(*this)._tail();
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_tail() /*&*/ noexcept -> /*&*/ unit*
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_tail() /*&*/ noexcept -> /*&*/ unit*
 {
 	typedef std::decay_t<decltype(bytes[0])> small_t;
 	typedef std::decay_t<decltype(usize{0})> large_t;
 
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
 		return _mode() == SSO ? &small     [MAX - (bytes[RMB] >> 1)]
 		                      : &large.head[      (large.meta >> 1)];
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
-		constexpr small_t S {small_t {1} << (sizeof(small_t) * 8 - 1)};
-		constexpr large_t L {large_t {1} << (sizeof(large_t) * 8 - 1)};
+		constexpr small_t S {small_t{1} << (sizeof(small_t) * 8 - 1)};
+		constexpr large_t L {large_t{1} << (sizeof(large_t) * 8 - 1)};
 
 		return _mode() == SSO ? &small     [MAX - (bytes[RMB] & ~S)]
 		                      : &large.head[      (large.meta & ~L)];
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_SSOᴺ(usize inˀ) noexcept -> void
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_SSO23(usize inˀ) noexcept -> void
 {
 	typedef std::decay_t<decltype(bytes[0])> small_t;
 	typedef std::decay_t<decltype(usize{0})> large_t;
 
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
 		const auto tag {static_cast<small_t>(MAX - inˀ)};
 
@@ -309,7 +319,7 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_SSOᴺ(
 			large.head[inˀ] = 0; large.meta = (static_cast<large_t>(inˀ) << 1) | STD;
 		}
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
 		const auto tag {static_cast<small_t>(MAX - inˀ)};
 
@@ -327,29 +337,29 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::_SSOᴺ(
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::space(/* get */) const noexcept -> usize
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::space(/* get */) const noexcept -> usize
 {
 	typedef std::decay_t<decltype(bytes[0])> small_t;
 	typedef std::decay_t<decltype(usize{0})> large_t;
 
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
 		return _mode() == SSO ? MAX // or _tail() - _head()
 		                      : large.last - large.head - 1;
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
 		return _mode() == SSO ? MAX // or _tail() - _head()
 		                      : large.last - large.head - 1;
 	}
 }
 
-template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::spare(usize inˀ) /*&*/ noexcept -> void
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::spare(usize inˀ) /*&*/ noexcept -> void
 {
 	typedef std::decay_t<decltype(bytes[0])> small_t;
 	typedef std::decay_t<decltype(usize{0})> large_t;
 
-	if constexpr (IS_BE)
+	if constexpr (std::endian::native != std::endian::little)
 	{
 		if (inˀ <= MAX || inˀ <= space()) { return; }
 
@@ -374,11 +384,11 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::spare(us
 			::deallocate(useᵐᵉᵐˀ, large.head, size);
 		}
 
-		large.head = (dest                    ); // sets ptr0
-		large.last = (dest + null_terminator_v); // sets ptrN
+		large.head = (dest                    ); // aka ptr0
+		large.last = (dest + null_terminator_v); // aka ptrN
 		large.meta = (static_cast<large_t>(tag) << 1) | STD;
 	}
-	if constexpr (IS_LE)
+	if constexpr (std::endian::native == std::endian::little)
 	{
 		if (inˀ <= MAX || inˀ <= space()) { return; }
 
@@ -406,22 +416,22 @@ template <typename F, typeᵐᵉᵐˀ A> constexpr auto x69::str<F, A>::spare(us
 		// constexpr usize S {(sizeof(small_t) - 0) * 8};
 		   constexpr usize L {(sizeof(large_t) - 1) * 8};
 
-		large.head = (dest                    ); // sets ptr0
-		large.last = (dest + null_terminator_v); // sets ptrN
+		large.head = (dest                    ); // aka ptr0
+		large.last = (dest + null_terminator_v); // aka ptrN
 		large.meta = (static_cast<large_t>(STD) << L) | tag;
 	}
 }
 
-#pragma endregion ${SSO23}
-#pragma    region ::handle
+#pragma endregion str::SSO23
+#pragma    region str::handle
 
-template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::str<F, A>::handleᵐᵘᵗ<S>::operator=(codeᵖᵗ rhs) noexcept -> handleᵐᵘᵗ&
+template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::str<F, A>::handleᵐᵘᵗ<S>::operator=(codeᵖᵗ rhs)&& noexcept -> handleᵐᵘᵗ&
 {
 	if constexpr (S == 'L')
 	{
 		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
 
-		if (ptr == nullptr) [[unlikely]]
+		if (ptr == nullptr)
 		{
 			return *this;
 		}
@@ -436,15 +446,16 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 		{
 			// beg <:--{off}--:> ptr
 			// ↓                 ↓
-			// ┌────────┬────────┬─────┬────────┬────────┐
+			// ┌────────┬────────┬─>>>─┬────────┬────────┐
 			// │ <head> │ buffer │ ??? │ buffer │ <tail> │
 			// ├────────┼────────┼─────┴────────┴───┬────┴───┐
 			// │ <head> │ buffer │ ({RHS}) │ buffer │ <tail> │
-			// └────────┴────────┴─────────┴────────┴────────┘
+			// └────────┴────────┴───>>>───┴────────┴────────┘
 			// ↑                 ↑
 			// beg <:--{off}--:> ptr
 
-			if (src->space() < src->size() - dirᵖᵗʳ + dirʳʰˢ)
+			if (src->space() < src->size() - dirᵖᵗʳ
+			                               + dirʳʰˢ)
 			{
 				const auto off {ptr - beg};
 
@@ -453,18 +464,18 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 				beg = src->_head();
 				end = src->_tail();
 				// apply offset
-				ptr = (beg + off);
+				ptr = beg + off;
 			}
 		}
 		else if (dirᵖᵗʳ > dirʳʰˢ)
 		{
 			// beg <:--{off}--:> ptr
 			// ↓                 ↓
-			// ┌────────┬────────┬─────────┬────────┬────────┐
+			// ┌────────┬────────┬───>>>───┬────────┬────────┐
 			// │ <head> │ buffer │ ({???}) │ buffer │ <tail> │
 			// ├────────┼────────┼─────┬───┴────┬───┴────┬───┘
 			// │ <head> │ buffer │ RHS │ buffer │ <tail> │
-			// └────────┴────────┴─────┴────────┴────────┘
+			// └────────┴────────┴─>>>─┴────────┴────────┘
 			// ↑                 ↑
 			// beg <:--{off}--:> ptr
 		}
@@ -474,11 +485,11 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 		if (dirᵖᵗʳ - dirʳʰˢ != 0) [[likely]]
 		{
 			detail::copy<F, F>(out + dirʳʰˢ, out + dirᵖᵗʳ, end);
-
-			src->_SSOᴺ(src->size() - dirᵖᵗʳ
-			                       + dirʳʰˢ);
+			// update RMB
+			src->_SSO23(src->size() - dirᵖᵗʳ
+			                        + dirʳʰˢ);
 		}
-		F::encode(rhs, out, dirʳʰˢ);
+		F::encode(rhs, out, +dirʳʰˢ);
 
 		return *this;
 	}
@@ -486,7 +497,7 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 	{
 		auto*& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
 
-		if (ptr == nullptr) [[unlikely]]
+		if (ptr == nullptr)
 		{
 			return *this;
 		}
@@ -497,19 +508,20 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 		const unit* beg {src->_head()};
 		const unit* end {src->_tail()};
 
-		/**/ if (0 < dirʳʰˢ - dirᵖᵗʳ)
+		/**/ if (0 < dirʳʰˢ + dirᵖᵗʳ)
 		{
-			//                        ptr <:--{off}--:> end
-			//                        ↓                 ↓
-			//┌────────┬────────┬─────┬────────┬────────┐
-			//│ <head> │ buffer │ ??? │ buffer │ <tail> │
-			//├────────┼────────┼─────┴───┬────┴───┬────┴───┐
-			//│ <head> │ buffer │ ({RHS}) │ buffer │ <tail> │
-			//└────────┴────────┴─────────┴────────┴────────┘
-			//                            ↑                 ↑
-			//                            ptr <:--{off}--:> end
+			//                         ptr <:--{off}--:> end
+			//                         ↓                 ↓
+			// ┌────────┬────────┬─<<<─┬────────┬────────┐
+			// │ <head> │ buffer │ ??? │ buffer │ <tail> │
+			// ├────────┼────────┼─────┴───┬────┴───┬────┴───┐
+			// │ <head> │ buffer │ ({RHS}) │ buffer │ <tail> │
+			// └────────┴────────┴───>>>───┴────────┴────────┘
+			//                             ↑                 ↑
+			//                             ptr <:--{off}--:> end
 
-			if (src->space() < src->size() - dirᵖᵗʳ + dirʳʰˢ)
+			if (src->space() < src->size() + dirᵖᵗʳ
+			                               + dirʳʰˢ)
 			{
 				const auto off {end - ptr};
 
@@ -518,18 +530,18 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 				beg = src->_head();
 				end = src->_tail();
 				// apply offset
-				ptr = (end - off);
+				ptr = end - off;
 			}
 		}
-		else if (0 > dirʳʰˢ - dirᵖᵗʳ)
+		else if (0 > dirʳʰˢ + dirᵖᵗʳ)
 		{
 			//                             ptr <:--{off}--:> end
 			//                             ↓                 ↓
-			// ┌────────┬────────┬─────────┬────────┬────────┐
+			// ┌────────┬────────┬───<<<───┬────────┬────────┐
 			// │ <head> │ buffer │ ({???}) │ buffer │ <tail> │
-			// ├────────┼────────┼─────┬───┴────┬───┴────┬───┘
+			// ├────────┼────────┼─────┬───┴────┬───┴────────┘
 			// │ <head> │ buffer │ RHS │ buffer │ <tail> │
-			// └────────┴────────┴─────┴────────┴────────┘
+			// └────────┴────────┴─>>>─┴────────┴────────┘
 			//                         ↑                 ↑
 			//                         ptr <:--{off}--:> end
 		}
@@ -538,45 +550,44 @@ template <typename F, typeᵐᵉᵐˀ A> template <char S> constexpr auto x69::s
 
 		if (dirᵖᵗʳ + dirʳʰˢ != 0) [[likely]]
 		{
-			detail::copy<F, F>(out + dirᵖᵗʳ - dirʳʰˢ, out, end);
-
-			src->_SSOᴺ(src->size() + dirᵖᵗʳ
-			                       - dirʳʰˢ);
+			detail::copy<F, F>(out + dirᵖᵗʳ + dirʳʰˢ, out, end);
+			// update RMB
+			src->_SSO23(src->size() + dirᵖᵗʳ
+			                        + dirʳʰˢ);
+			ptr = out + dirᵖᵗʳ
+			          + dirʳʰˢ;
 		}
-		F::encode(rhs, out, dirʳʰˢ);
+		F::encode(rhs, out, -dirʳʰˢ);
 
 		return *this;
 	}
 }
 
-#pragma endregion ::handle
-#pragma    region ::window
+#pragma endregion str::handle
+#pragma    region str::window
 
-template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](usize rhs) noexcept -> handleᵃˡᵗ<'L'>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](usize rhs) noexcept -> handleᵃˡᵗ<'L'>
 {
 	return {{windowᶠⁱⁿ<N>::operator[](rhs), src}, this};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](magic rhs) noexcept -> handleᵃˡᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](magic rhs) noexcept -> handleᵃˡᵗ<'R'>
 {
 	return {{windowᶠⁱⁿ<N>::operator[](rhs), src}, this};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](clamp rhs) noexcept -> handleᵃˡᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](clamp rhs) noexcept -> handleᵃˡᵗ<'R'>
 {
 	return {{windowᶠⁱⁿ<N>::operator[](rhs), src}, this};
 }
 
-template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> template <char S> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::handleᵃˡᵗ<S>::operator=(codeᵖᵗ rhs) noexcept -> handleᵃˡᵗ&
+template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::handleᵃˡᵗ<S>::operator=(codeᵖᵗ rhs)&& noexcept -> handleᵃˡᵗ&
 {
 	if constexpr (S == 'L')
 	{
 		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
 
-		if (ptr == nullptr) [[unlikely]]
-		{
-			return *this;
-		}
+		if (ptr == nullptr) [[unlikely]] { return *this; }
 
 		auto& beg {super::use(src, &windowᶠⁱⁿ<N>::beg)};
 		auto& end {super::use(src, &windowᶠⁱⁿ<N>::end)};
@@ -584,27 +595,23 @@ template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> template <char 
 		auto dirᵖᵗʳ {F::next(ptr)};
 		auto dirʳʰˢ {F::size(rhs)};
 
-		handleᵐᵘᵗ<S>::operator=(rhs);
+		std::move(*this).handleᵐᵘᵗ<S>::operator=(rhs);
 
 		// if shift occurs
 		if (dirᵖᵗʳ - dirʳʰˢ != 0)
 		{
 			const auto dif {ptr - beg};
-			// refresh stale ptr(s)
+
+			// where := [0 < ptr]
+			//          [0 < rhs]
+			//          [0 < rhs]
+
 			beg = src->src->_head();
 			end = src->src->_tail();
 
-			for (auto& [key, off] : super::use(src, &windowᶠⁱⁿ<N>::logs))
+			for (auto& [key, off] : super::use(src, &windowᶠⁱⁿ<N>::logsᴸ))
 			{
-				if (0 < off && dif < off)
-				{
-					// where := [0 < ptr]
-					//          [0 < rhs]
-					//          [0 < rhs]
-
-					off = off - dirᵖᵗʳ
-					          + dirʳʰˢ;
-				}
+				if (off != 0 && dif < off) { off = off - dirᵖᵗʳ + dirʳʰˢ; }
 			}
 		}
 
@@ -614,10 +621,7 @@ template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> template <char 
 	{
 		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
 
-		if (ptr == nullptr) [[unlikely]]
-		{
-			return *this;
-		}
+		if (ptr == nullptr) [[unlikely]] { return *this; }
 
 		auto& beg {super::use(src, &windowᶠⁱⁿ<N>::beg)};
 		auto& end {super::use(src, &windowᶠⁱⁿ<N>::end)};
@@ -625,27 +629,23 @@ template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> template <char 
 		auto dirᵖᵗʳ {F::back(ptr)};
 		auto dirʳʰˢ {F::size(rhs)};
 
-		handleᵐᵘᵗ<S>::operator=(rhs);
+		std::move(*this).handleᵐᵘᵗ<S>::operator=(rhs);
 
 		// if shift occurs
 		if (dirᵖᵗʳ + dirʳʰˢ != 0)
 		{
 			const auto dif {end - ptr};
-			// refresh stale ptr(s)
+
+			// where := [0 > ptr]
+			//          [0 > rhs]
+			//          [0 < rhs]
+
 			beg = src->src->_head();
 			end = src->src->_tail();
 
-			for (auto& [key, off] : super::use(src, &windowᶠⁱⁿ<N>::logs))
+			for (auto& [key, off] : super::use(src, &windowᶠⁱⁿ<N>::logsᴿ))
 			{
-				if (off < 0 && off < dif)
-				{
-					// where := [0 > ptr]
-					//          [0 > rhs]
-					//          [0 < rhs]
-
-					off = off + dirᵖᵗʳ
-					          - dirʳʰˢ;
-				}
+				if (off != 0 && off < dif) { off = off + dirᵖᵗʳ - dirʳʰˢ; }
 			}
 		}
 
@@ -653,4 +653,4 @@ template <typename F, typeᵐᵉᵐˀ A> template <x69::usize N> template <char 
 	}
 }
 
-#pragma endregion ::window
+#pragma endregion str::window

@@ -1,201 +1,47 @@
 #pragma once
 
-#include <bit>
-
 #include <cassert>
 #include <cstdint>
-#include <cassert>
+#include <cstddef>
 
 #include <type_traits>
 
-template<typename _, typename T> class new_type_t
-{
-	friend _; std::decay_t<T> V; // thin? wrapper
-
-public:
-
-	constexpr new_type_t(T _V) noexcept : V {_V} {}
-
-	constexpr  new_type_t() noexcept = default;
-	constexpr ~new_type_t() noexcept = default;
-
-	constexpr operator const T&() const noexcept { return V; }
-	constexpr operator /*&*/ T&() /*&*/ noexcept { return V; }
-
-	// unary op (pre & post)
-
-	constexpr auto operator+() const noexcept -> _ requires requires { +V; } { return {+V}; }
-	constexpr auto operator-() const noexcept -> _ requires requires { -V; } { return {-V}; }
-	constexpr auto operator~() const noexcept -> _ requires requires { ~V; } { return {~V}; }
-
-	constexpr auto operator++(int) noexcept -> _ requires requires { V++; } { return {V++}; }
-	constexpr auto operator--(int) noexcept -> _ requires requires { V--; } { return {V--}; }
-
-	constexpr auto operator++(   ) noexcept -> _& requires requires { ++V; } { ++V; return static_cast<_&>(*this); }
-	constexpr auto operator--(   ) noexcept -> _& requires requires { --V; } { --V; return static_cast<_&>(*this); }
-
-	// binary op (T {op} T)
-
-	friend constexpr auto operator<(_ lhs, _ rhs) noexcept -> bool requires requires { lhs.V < rhs.V; } { return lhs.V < rhs.V; }
-	friend constexpr auto operator>(_ lhs, _ rhs) noexcept -> bool requires requires { lhs.V > rhs.V; } { return lhs.V > rhs.V; }
-
-	friend constexpr auto operator==(_ lhs, _ rhs) noexcept -> bool requires requires { lhs.V == rhs.V; } { return lhs.V == rhs.V; }
-	friend constexpr auto operator!=(_ lhs, _ rhs) noexcept -> bool requires requires { lhs.V != rhs.V; } { return lhs.V != rhs.V; }
-	friend constexpr auto operator<=(_ lhs, _ rhs) noexcept -> bool requires requires { lhs.V <= rhs.V; } { return lhs.V <= rhs.V; }
-	friend constexpr auto operator>=(_ lhs, _ rhs) noexcept -> bool requires requires { lhs.V >= rhs.V; } { return lhs.V >= rhs.V; }
-
-	friend constexpr auto operator+(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V + rhs.V; } { return _(lhs.V + rhs.V); }
-	friend constexpr auto operator-(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V - rhs.V; } { return _(lhs.V - rhs.V); }
-	friend constexpr auto operator*(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V * rhs.V; } { return _(lhs.V * rhs.V); }
-	friend constexpr auto operator/(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V / rhs.V; } { return _(lhs.V / rhs.V); }
-	friend constexpr auto operator%(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V % rhs.V; } { return _(lhs.V % rhs.V); }
-
-	friend constexpr auto operator&(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V & rhs.V; } { return _(lhs.V & rhs.V); }
-	friend constexpr auto operator|(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V | rhs.V; } { return _(lhs.V | rhs.V); }
-	friend constexpr auto operator^(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V ^ rhs.V; } { return _(lhs.V ^ rhs.V); }
-
-	friend constexpr auto operator<<(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V << rhs.V; } { return _(lhs.V << rhs.V); }
-	friend constexpr auto operator>>(_ lhs, _ rhs) noexcept -> _ requires requires { lhs.V >> rhs.V; } { return _(lhs.V >> rhs.V); }
-
-	// binary op (T {op} ?)
-
-	friend constexpr auto operator<(_ lhs, auto rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V < rhs; }) { return lhs.V < rhs; }
-	friend constexpr auto operator>(_ lhs, auto rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V > rhs; }) { return lhs.V > rhs; }
-
-	friend constexpr auto operator==(_ lhs, auto rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V == rhs; }) { return lhs.V == rhs; }
-	friend constexpr auto operator!=(_ lhs, auto rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V != rhs; }) { return lhs.V != rhs; }
-	friend constexpr auto operator<=(_ lhs, auto rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V <= rhs; }) { return lhs.V <= rhs; }
-	friend constexpr auto operator>=(_ lhs, auto rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V >= rhs; }) { return lhs.V >= rhs; }
-
-	friend constexpr auto operator+(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V + rhs; }) { return _(lhs.V + rhs); }
-	friend constexpr auto operator-(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V - rhs; }) { return _(lhs.V - rhs); }
-	friend constexpr auto operator*(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V * rhs; }) { return _(lhs.V * rhs); }
-	friend constexpr auto operator/(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V / rhs; }) { return _(lhs.V / rhs); }
-	friend constexpr auto operator%(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V % rhs; }) { return _(lhs.V % rhs); }
-
-	friend constexpr auto operator&(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V & rhs; }) { return _(lhs.V & rhs); }
-	friend constexpr auto operator|(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V | rhs; }) { return _(lhs.V | rhs); }
-	friend constexpr auto operator^(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V ^ rhs; }) { return _(lhs.V ^ rhs); }
-
-	friend constexpr auto operator<<(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V << rhs; }) { return _(lhs.V << rhs); }
-	friend constexpr auto operator>>(_ lhs, auto rhs) noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V >> rhs; }) { return _(lhs.V >> rhs); }
-
-	// binary op (? {op} T)
-
-	friend constexpr auto operator<(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs < rhs.V; }) { return lhs < rhs.V; }
-	friend constexpr auto operator>(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs > rhs.V; }) { return lhs > rhs.V; }
-
-	friend constexpr auto operator==(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs == rhs.V; }) { return lhs == rhs.V; }
-	friend constexpr auto operator!=(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs != rhs.V; }) { return lhs != rhs.V; }
-	friend constexpr auto operator<=(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs <= rhs.V; }) { return lhs <= rhs.V; }
-	friend constexpr auto operator>=(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs >= rhs.V; }) { return lhs >= rhs.V; }
-
-	friend constexpr auto operator+(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs + rhs.V; }) { return lhs + rhs.V; }
-	friend constexpr auto operator-(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs - rhs.V; }) { return lhs - rhs.V; }
-	friend constexpr auto operator*(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs * rhs.V; }) { return lhs * rhs.V; }
-	friend constexpr auto operator/(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs / rhs.V; }) { return lhs / rhs.V; }
-	friend constexpr auto operator%(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs % rhs.V; }) { return lhs % rhs.V; }
-
-	friend constexpr auto operator&(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs & rhs.V; }) { return lhs & rhs.V; }
-	friend constexpr auto operator|(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs | rhs.V; }) { return lhs | rhs.V; }
-	friend constexpr auto operator^(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs ^ rhs.V; }) { return lhs ^ rhs.V; }
-
-	friend constexpr auto operator<<(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs << rhs.V; }) { return lhs << rhs.V; }
-	friend constexpr auto operator>>(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs >> rhs.V; }) { return lhs >> rhs.V; }
-
-	// assign op (T {op}= T)
-
-	friend constexpr auto operator+=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V += rhs.V; } { lhs.V += rhs.V; return lhs; }
-	friend constexpr auto operator-=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V -= rhs.V; } { lhs.V -= rhs.V; return lhs; }
-	friend constexpr auto operator*=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V *= rhs.V; } { lhs.V *= rhs.V; return lhs; }
-	friend constexpr auto operator/=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V /= rhs.V; } { lhs.V /= rhs.V; return lhs; }
-	friend constexpr auto operator%=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V %= rhs.V; } { lhs.V %= rhs.V; return lhs; }
-
-	friend constexpr auto operator&=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V &= rhs.V; } { lhs.V &= rhs.V; return lhs; }
-	friend constexpr auto operator|=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V |= rhs.V; } { lhs.V |= rhs.V; return lhs; }
-	friend constexpr auto operator^=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V ^= rhs.V; } { lhs.V ^= rhs.V; return lhs; }
-
-	friend constexpr auto operator<<=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V <<= rhs.V; } { lhs.V <<= rhs.V; return lhs; }
-	friend constexpr auto operator>>=(_& lhs, _ rhs) noexcept -> _& requires requires { lhs.V >>= rhs.V; } { lhs.V >>= rhs.V; return lhs; }
-
-	// assign op (T {op}= ?)
-
-	friend constexpr auto operator+=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V += rhs; }) { lhs.V += rhs; return lhs; }
-	friend constexpr auto operator-=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V -= rhs; }) { lhs.V -= rhs; return lhs; }
-	friend constexpr auto operator*=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V *= rhs; }) { lhs.V *= rhs; return lhs; }
-	friend constexpr auto operator/=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V /= rhs; }) { lhs.V /= rhs; return lhs; }
-	friend constexpr auto operator%=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V %= rhs; }) { lhs.V %= rhs; return lhs; }
-
-	friend constexpr auto operator&=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V &= rhs; }) { lhs.V &= rhs; return lhs; }
-	friend constexpr auto operator|=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V |= rhs; }) { lhs.V |= rhs; return lhs; }
-	friend constexpr auto operator^=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V ^= rhs; }) { lhs.V ^= rhs; return lhs; }
-
-	friend constexpr auto operator<<=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V <<= rhs; }) { lhs.V <<= rhs; return lhs; }
-	friend constexpr auto operator>>=(_& lhs, auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _> && requires { lhs.V >>= rhs; }) { lhs.V >>= rhs; return lhs; }
-
-	// assign op (? {op}= T)
-
-	friend constexpr auto operator+=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs += rhs.V; }) { lhs += rhs.V; return lhs; }
-	friend constexpr auto operator-=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs -= rhs.V; }) { lhs -= rhs.V; return lhs; }
-	friend constexpr auto operator*=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs *= rhs.V; }) { lhs *= rhs.V; return lhs; }
-	friend constexpr auto operator/=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs /= rhs.V; }) { lhs /= rhs.V; return lhs; }
-	friend constexpr auto operator%=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs %= rhs.V; }) { lhs %= rhs.V; return lhs; }
-
-	friend constexpr auto operator&=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs &= rhs.V; }) { lhs &= rhs.V; return lhs; }
-	friend constexpr auto operator|=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs |= rhs.V; }) { lhs |= rhs.V; return lhs; }
-	friend constexpr auto operator^=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs ^= rhs.V; }) { lhs ^= rhs.V; return lhs; }
-
-	friend constexpr auto operator<<=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs <<= rhs.V; }) { lhs <<= rhs.V; return lhs; }
-	friend constexpr auto operator>>=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs >>= rhs.V; }) { lhs >>= rhs.V; return lhs; }
-};
-
-#define NEW_TYPE(NAME, T, ...) struct NAME final : public new_type_t<NAME, T> \
-{                                                                             \
-    /* inherit constructor from super T */                                    \
-    using new_type_t<NAME, T>::new_type_t;                                    \
-                                                                              \
-    __VA_ARGS__                                                               \
-}                                                                             \
-
 namespace x69
 {
-	constexpr bool IS_LE {std::endian::native == std::endian::little};
-	constexpr bool IS_BE {std::endian::native != std::endian::little};
-
 	// std::size_t
 	typedef intptr_t isize;
 	typedef uintptr_t usize;
-	
+
 	// floating point
 	typedef float f32;
 	typedef double f64;
-	
+
 	// signed integer
 	typedef std::int8_t i8;
 	typedef std::int16_t i16;
 	typedef std::int32_t i32;
 	typedef std::int64_t i64;
-	
+
 	// unsigned integer
 	typedef std::uint8_t u8;
 	typedef std::uint16_t u16;
 	typedef std::uint32_t u32;
 	typedef std::uint64_t u64;
-	
+
 	// for LLDB debugger
 	typedef unsigned long long WORD;
-	typedef unsigned      char BYTE;
-	
+	typedef unsigned      char byte;
+
 	static_assert(sizeof(i8) == 1);
 	static_assert(sizeof(i16) == 2);
 	static_assert(sizeof(i32) == 4);
 	static_assert(sizeof(i64) == 8);
-	
+
 	static_assert(sizeof(u8) == 1);
 	static_assert(sizeof(u16) == 2);
 	static_assert(sizeof(u32) == 4);
 	static_assert(sizeof(u64) == 8);
-	
+
 	static_assert(sizeof(f32) == 4);
 	static_assert(sizeof(f64) == 8);
 
@@ -234,9 +80,167 @@ namespace x69
 	#endif
 #endif
 
-	enum class magic : u8
+	#define typeᵃʳᵍˢ template <typename...> typename
+
+	#define constructᶜᵒᵖʸ(T) constexpr T(const T& lval) noexcept
+	#define constructᵐᵒᵛᵉ(T) constexpr T(/*&*/ T&& rval) noexcept
+
+	#define assignmentᶜᵒᵖʸ(T) constexpr auto operator=(const T& lval) noexcept -> T&
+	#define assignmentᵐᵒᵛᵉ(T) constexpr auto operator=(/*&*/ T&& rval) noexcept -> T&
+
+	#define NEW_TYPE(_name, _type, ...) struct _name final : public new_t<_name, _type> \
+	{                                                                                   \
+	    /* ~ inherit constructor(s) ~ */                                                \
+	    using new_t<_name, _type>::new_t;                                               \
+	    /*┌*\───────────────────────\*┐*/                                               \
+	    /*│*/      __VA_ARGS__      /*│*/                                               \
+	    /*└*\───────────────────────\*┘*/                                               \
+	}                                                                                   \
+
+	template <typename _, typename T> requires std::is_fundamental_v<T> class alignas(T) new_t
 	{
-		N, // range's tail
+		template <typename I, typename U> requires std::is_fundamental_v<U> friend class new_t;
+
+		// new type value member
+		std::remove_cvref_t<T> ε;
+
+	public:
+
+		constexpr new_t
+		(
+			decltype(ε) _ε
+		)
+		noexcept : ε {_ε} {}
+
+		constexpr  new_t() noexcept = default;
+		constexpr ~new_t() noexcept = default;
+
+		   constexpr operator const T&() const noexcept { return ε; }
+		// constexpr operator /*&*/ T&() /*&*/ noexcept { return ε; }
+
+		constexpr auto operator!() const noexcept -> bool requires requires { !ε; } { return (!ε); }
+		constexpr auto operator+() const noexcept -> _    requires requires { +ε; } { return (+ε); }
+		constexpr auto operator-() const noexcept -> _    requires requires { -ε; } { return (-ε); }
+		constexpr auto operator~() const noexcept -> _    requires requires { ~ε; } { return (~ε); }
+
+		constexpr auto operator++(int) noexcept -> _ requires requires { ε++; } { const _ copy {ε}; ++ε; return copy; }
+		constexpr auto operator--(int) noexcept -> _ requires requires { ε--; } { const _ copy {ε}; --ε; return copy; }
+
+		constexpr auto operator++(   ) noexcept -> _& requires requires { ++ε; } { ++ε; return static_cast<_&>(*this); }
+		constexpr auto operator--(   ) noexcept -> _& requires requires { --ε; } { --ε; return static_cast<_&>(*this); }
+
+		// (T {:?} T) → T
+
+		constexpr auto operator<(_ rhs) const noexcept -> bool { return ε < rhs.ε; }
+		constexpr auto operator>(_ rhs) const noexcept -> bool { return ε > rhs.ε; }
+
+		constexpr auto operator==(_ rhs) const noexcept -> bool { return ε == rhs.ε; }
+		constexpr auto operator!=(_ rhs) const noexcept -> bool { return ε != rhs.ε; }
+		constexpr auto operator<=(_ rhs) const noexcept -> bool { return ε <= rhs.ε; }
+		constexpr auto operator>=(_ rhs) const noexcept -> bool { return ε >= rhs.ε; }
+
+		constexpr auto operator+(_ rhs) const noexcept -> _ { return _(ε + rhs.ε); }
+		constexpr auto operator-(_ rhs) const noexcept -> _ { return _(ε - rhs.ε); }
+		constexpr auto operator*(_ rhs) const noexcept -> _ { return _(ε * rhs.ε); }
+		constexpr auto operator/(_ rhs) const noexcept -> _ { return _(ε / rhs.ε); }
+		constexpr auto operator%(_ rhs) const noexcept -> _ { return _(ε % rhs.ε); }
+		constexpr auto operator&(_ rhs) const noexcept -> _ { return _(ε & rhs.ε); }
+		constexpr auto operator|(_ rhs) const noexcept -> _ { return _(ε | rhs.ε); }
+		constexpr auto operator^(_ rhs) const noexcept -> _ { return _(ε ^ rhs.ε); }
+
+		constexpr auto operator<<(_ rhs) const noexcept -> _ { return _(ε << rhs.ε); }
+		constexpr auto operator>>(_ rhs) const noexcept -> _ { return _(ε >> rhs.ε); }
+
+		// (T {:=} T) → T
+
+		constexpr auto operator+=(_ rhs) noexcept -> _& { ε += rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator-=(_ rhs) noexcept -> _& { ε -= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator*=(_ rhs) noexcept -> _& { ε *= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator/=(_ rhs) noexcept -> _& { ε /= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator%=(_ rhs) noexcept -> _& { ε %= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator&=(_ rhs) noexcept -> _& { ε &= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator|=(_ rhs) noexcept -> _& { ε |= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator^=(_ rhs) noexcept -> _& { ε ^= rhs.ε; return static_cast<_&>(*this); }
+
+		constexpr auto operator<<=(_ rhs) noexcept -> _& { ε <<= rhs.ε; return static_cast<_&>(*this); }
+		constexpr auto operator>>=(_ rhs) noexcept -> _& { ε >>= rhs.ε; return static_cast<_&>(*this); }
+
+		// (T {:?} ?) → T
+
+		constexpr auto operator<(auto rhs) const noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε < rhs; } { return ε < rhs; }
+		constexpr auto operator>(auto rhs) const noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε > rhs; } { return ε > rhs; }
+
+		constexpr auto operator==(auto rhs) const noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε == rhs; } { return ε == rhs; }
+		constexpr auto operator!=(auto rhs) const noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε != rhs; } { return ε != rhs; }
+		constexpr auto operator<=(auto rhs) const noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε <= rhs; } { return ε <= rhs; }
+		constexpr auto operator>=(auto rhs) const noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε >= rhs; } { return ε >= rhs; }
+
+		constexpr auto operator+(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε + rhs; } { return _(ε + rhs); }
+		constexpr auto operator-(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε - rhs; } { return _(ε - rhs); }
+		constexpr auto operator*(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε * rhs; } { return _(ε * rhs); }
+		constexpr auto operator/(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε / rhs; } { return _(ε / rhs); }
+		constexpr auto operator%(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε % rhs; } { return _(ε % rhs); }
+		constexpr auto operator&(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε & rhs; } { return _(ε & rhs); }
+		constexpr auto operator|(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε | rhs; } { return _(ε | rhs); }
+		constexpr auto operator^(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε ^ rhs; } { return _(ε ^ rhs); }
+
+		constexpr auto operator<<(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε << rhs; } { return _(ε << rhs); }
+		constexpr auto operator>>(auto rhs) const noexcept -> _ requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε >> rhs; } { return _(ε >> rhs); }
+
+		// (T {:=} ?) → T
+
+		constexpr auto operator+=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε += rhs; } { ε += rhs; return static_cast<_&>(*this); }
+		constexpr auto operator-=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε -= rhs; } { ε -= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator*=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε *= rhs; } { ε *= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator/=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε /= rhs; } { ε /= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator%=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε %= rhs; } { ε %= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator&=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε &= rhs; } { ε &= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator|=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε |= rhs; } { ε |= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator^=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε ^= rhs; } { ε ^= rhs; return static_cast<_&>(*this); }
+
+		constexpr auto operator<<=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε <<= rhs; } { ε <<= rhs; return static_cast<_&>(*this); }
+		constexpr auto operator>>=(auto rhs) noexcept -> _& requires (!std::is_same_v<std::remove_cvref_t<decltype(rhs)>, _>) && requires { ε >>= rhs; } { ε >>= rhs; return static_cast<_&>(*this); }
+
+		// (? {:?} T) → ?
+
+		friend constexpr auto operator<(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs < rhs.ε; } { return lhs < rhs.ε; }
+		friend constexpr auto operator>(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs > rhs.ε; } { return lhs > rhs.ε; }
+
+		friend constexpr auto operator==(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs == rhs.ε; } { return lhs == rhs.ε; }
+		friend constexpr auto operator!=(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs != rhs.ε; } { return lhs != rhs.ε; }
+		friend constexpr auto operator<=(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs <= rhs.ε; } { return lhs <= rhs.ε; }
+		friend constexpr auto operator>=(auto lhs, _ rhs) noexcept -> bool requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs >= rhs.ε; } { return lhs >= rhs.ε; }
+
+		friend constexpr auto operator+(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs + rhs.ε; } { return lhs + rhs.ε; }
+		friend constexpr auto operator-(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs - rhs.ε; } { return lhs - rhs.ε; }
+		friend constexpr auto operator*(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs * rhs.ε; } { return lhs * rhs.ε; }
+		friend constexpr auto operator/(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs / rhs.ε; } { return lhs / rhs.ε; }
+		friend constexpr auto operator%(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs % rhs.ε; } { return lhs % rhs.ε; }
+		friend constexpr auto operator&(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs & rhs.ε; } { return lhs & rhs.ε; }
+		friend constexpr auto operator|(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs | rhs.ε; } { return lhs | rhs.ε; }
+		friend constexpr auto operator^(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs ^ rhs.ε; } { return lhs ^ rhs.ε; }
+
+		friend constexpr auto operator<<(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs << rhs.ε; } { return lhs << rhs.ε; }
+		friend constexpr auto operator>>(auto lhs, _ rhs) noexcept -> decltype(lhs) requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _>) && requires { lhs >> rhs.ε; } { return lhs >> rhs.ε; }
+
+		// (? {:=} T) → ?
+
+		friend constexpr auto operator+=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs += rhs.ε; }) { lhs += rhs.ε; return lhs; }
+		friend constexpr auto operator-=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs -= rhs.ε; }) { lhs -= rhs.ε; return lhs; }
+		friend constexpr auto operator*=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs *= rhs.ε; }) { lhs *= rhs.ε; return lhs; }
+		friend constexpr auto operator/=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs /= rhs.ε; }) { lhs /= rhs.ε; return lhs; }
+		friend constexpr auto operator%=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs %= rhs.ε; }) { lhs %= rhs.ε; return lhs; }
+		friend constexpr auto operator&=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs &= rhs.ε; }) { lhs &= rhs.ε; return lhs; }
+		friend constexpr auto operator|=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs |= rhs.ε; }) { lhs |= rhs.ε; return lhs; }
+		friend constexpr auto operator^=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs ^= rhs.ε; }) { lhs ^= rhs.ε; return lhs; }
+
+		friend constexpr auto operator<<=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs <<= rhs.ε; }) { lhs <<= rhs.ε; return lhs; }
+		friend constexpr auto operator>>=(auto& lhs, _ rhs) noexcept -> decltype(lhs)& requires (!std::is_same_v<std::remove_cvref_t<decltype(lhs)>, _> && requires { lhs >>= rhs.ε; }) { lhs >>= rhs.ε; return lhs; }
+	};
+
+	enum class magic : byte
+	{
+		N, // of {iterable}
 	};
 
 	inline namespace sentinel
@@ -244,7 +248,7 @@ namespace x69
 		NEW_TYPE(clamp, usize);
 
 		inline constexpr auto operator-([[maybe_unused]] magic lhs,
-		                                [[maybe_unused]] usize rhs) noexcept -> clamp { return {0x0 + rhs}; }
+		                                [[maybe_unused]] usize rhs) noexcept -> clamp { return clamp {rhs}; }
 
 		inline constexpr auto operator-([[maybe_unused]] clamp lhs,
 		                                [[maybe_unused]] usize rhs) noexcept -> clamp { return {lhs + rhs}; }

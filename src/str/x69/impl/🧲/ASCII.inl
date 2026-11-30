@@ -33,9 +33,9 @@ constexpr auto x69::ASCII::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride 
 			out[-1] = static_cast<codeᵘᵗ>(in);
 			break;
 		}
-		// cannot recover from ts T^T
-		default: { assert(!"corrupt");
-		           std::unreachable(); }
+		// malform'D; cannot recover from ts... T^T
+		[[unlikely]] default: { assert(!"corrupt");
+		                        std::unreachable(); }
 	}
 }
 
@@ -53,8 +53,8 @@ constexpr auto x69::ASCII::decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride 
 			out = static_cast<codeᵖᵗ>(in[-1]);
 			break;
 		}
-		// cannot recover from ts T^T
-		default: { assert(!"corrupt");
-		           std::unreachable(); }
+		// malform'D; cannot recover from ts... T^T
+		[[unlikely]] default: { assert(!"corrupt");
+		                        std::unreachable(); }
 	}
 }

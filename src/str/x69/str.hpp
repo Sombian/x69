@@ -1,7 +1,18 @@
 #pragma once
 
+// ┌──────────────────────────────────────────────────────────────┐
+// │ special thanks to facebook's folly::FBString.                │
+// │                                                              │
+// │ SSO mode uses every bytes of heap string struct using union. │
+// │ this was achievable thanks to the very clever memory layout. │
+// │                                                              │
+// │ for more, watch https://www.youtube.com/watch?v=kPR8h4-qZdk. │
+// └──────────────────────────────────────────────────────────────┘
+
 #include <bit>
 #include <ios>
+#include <array>
+#include <tuple>
 #include <ranges>
 #include <memory>
 #include <vector>
@@ -18,48 +29,32 @@
 
 #include "../alias.hpp"
 
-inline auto operator>>(std::istream& os, char32_t code) noexcept -> std::istream&;
-inline auto operator<<(std::ostream& os, char32_t code) noexcept -> std::ostream&;
-
-#define typeᵐᵉᵐˀ template <typename...> typename
-
-#define COPY_CONSTRUCTOR(T) constexpr T(const T& lval) noexcept
-#define MOVE_CONSTRUCTOR(T) constexpr T(/*&*/ T&& rval) noexcept
-
-#define COPY_ASSIGNMENT(T) constexpr auto operator=(const T& lval) noexcept -> T&
-#define MOVE_ASSIGNMENT(T) constexpr auto operator=(/*&*/ T&& rval) noexcept -> T&
-
-//┌──────────────────────────────────────────────────────────────┐
-//│ special thanks to facebook's folly::FBString.                │
-//│                                                              │
-//│ SSO mode uses every bytes of heap string struct using union. │
-//│ this was achievable thanks to the very clever memory layout. │
-//│                                                              │
-//│ for more, watch https://www.youtube.com/watch?v=kPR8h4-qZdk. │
-//└──────────────────────────────────────────────────────────────┘
+// inline auto operator>>(std::istream& is, char32_t code) noexcept -> std::istream&;
+   inline auto operator<<(std::ostream& os, char32_t code) noexcept -> std::ostream&;
 
 namespace x69
 {
-	template <typename Fˀ,  /*/───<↓>───/*/
-	          typeᵐᵉᵐˀ Aˀ = std::allocator> class str;
-	template <typename Fˀ                 > class txt;
+	template <typename F, // forward declaration :(
+	          typeᵃʳᵍˢ A = std::allocator> class str;
+	template <typename F                 > class txt;
 
 	/*──────────────────────────────────────────────────────────────────────────/#┐*/
 	NEW_TYPE(codeᵖᵗ, char32_t, constexpr auto lower() const noexcept -> codeᵖᵗ; /*│*/
 	                           constexpr auto title() const noexcept -> codeᵖᵗ; /*│*/
 	                           constexpr auto upper() const noexcept -> codeᵖᵗ; /*│*/
 	                                                                            /*│*/
-	                           using c_str_ref = const char32_t(&)[1];          /*│*/
-	                           using c_str_mut = /*&*/ char32_t(&)[1];          /*│*/
+	                           using cstr_ref = const char32_t(&)[1];           /*│*/
+	                           using cstr_mut = /*&*/ char32_t(&)[1];           /*│*/
 	                                                                            /*│*/
-	                           constexpr operator c_str_ref() const noexcept;   /*│*/
-	                           constexpr operator c_str_mut() /*&*/ noexcept;   /*│*/);
+	                           constexpr operator cstr_ref() const noexcept;    /*│*/
+	                           constexpr operator cstr_mut() /*&*/ noexcept;    /*│*/);
 	/*──────────────────────────────────────────────────────────────────────────/#┘*/
 
-	#define CODER_AND_DECODER(_unit, _is_variable, _is_stateful)            \
+	#define CODER_AND_DECODER(_unit, _is_variable,                          \
+	                                 _is_stateful)                          \
 	{                                                                       \
-	    static inline constexpr bool is_variable {_is_variable};            \
-	    static inline constexpr bool is_stateful {_is_stateful};            \
+	    static constexpr bool is_variable {_is_variable};                   \
+	    static constexpr bool is_stateful {_is_stateful};                   \
 	                                                                        \
 	    NEW_TYPE(stride, i8);                                               \
 	                                                                        \
@@ -67,15 +62,14 @@ namespace x69
 	                                                                        \
 	    static constexpr auto /* 𝑓 code point → abs(len) */                 \
 	    size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride;       \
-	    static constexpr auto /* 𝑓 code unit(s) → pos(len) */               \
+	    static constexpr auto /* 𝑓 { buffer } → pos(len) */                 \
 	    next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride;       \
-	    static constexpr auto /* 𝑓 code unit(s) → neg(len) */               \
+	    static constexpr auto /* 𝑓 { buffer } → neg(len) */                 \
 	    back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride;       \
 	                                                                        \
-	    static constexpr auto /* 𝑓 code point → code unit(s). */            \
+	    static constexpr auto /* 𝑓 a code point into { buffer }. */         \
 	    encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void; \
-	                                                                        \
-	    static constexpr auto /* 𝑓 code unit(s) → code point. */            \
+	    static constexpr auto /* 𝑓 { buffer } into a code point */          \
 	    decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride dir) noexcept -> void; \
 	}                                                                       \
 
@@ -108,48 +102,54 @@ namespace x69
 			template <char S>        class cursor;
 			template <char S> friend class cursor;
 
-			template <usize N>        class window;
-			template <usize N> friend class window;
+			template <long N>        class window;
+			template <long N> friend class window;
 
-			template <typename... Tᴺ>        class concat;
-			template <typename... Tᴺ> friend class concat;
-
-			// befriend to every instantiation thereof cstr
+			// befriend every instantiation thereof of...
 			template <typename, typename> friend class cstr;
 
 			constexpr auto _head() const noexcept -> const unit*;
 			constexpr auto _tail() const noexcept -> const unit*;
 
+			template <typename... Tᴺ> // befriend concat<?..> := cstr<?>
+				requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...)
+			friend class /**/ concat; // befriend concat<?..> := cstr<?>
+
 		public:
 
-			// returns → number of __code unit__(s), excluding {null-term}.
+			// 𝑓 → number of __code unit__(s), excluding {null-term}.
 			constexpr auto size() const noexcept -> usize;
-			// returns → number of __code point__(s), excluding {null-term}.
+			// 𝑓 → number of __code point__(s), excluding {null-term}.
 			constexpr auto length() const noexcept -> usize;
 
-			// returns → (whether or not := bool) it starts w/ {parameter}.
+			// 𝑓 → (whether or not := bool) it starts w/ {parameter}.
 			constexpr auto starts_w(auto&& inˀ) const noexcept -> bool requires requires { txt {inˀ}; };
-
-			// returns → (whether or not := bool) it contains {parameter}.
+			// 𝑓 → (whether or not := bool) it contains {parameter}.
 			constexpr auto contains(auto&& inˀ) const noexcept -> bool requires requires { txt {inˀ}; };
-
-			// returns → (whether or not := bool) it ends w/ {parameter}.
+			// 𝑓 → (whether or not := bool) it ends w/ {parameter}.
 			constexpr auto ends_w(auto&& inˀ) const noexcept -> bool requires requires { txt {inˀ}; };
 
-			// returns → __slice__, of which is a product of substring.
-			constexpr auto substr(clamp start, clamp until) const noexcept -> txt<F>;
-			constexpr auto substr(clamp start, magic until) const noexcept -> txt<F>;
-			constexpr auto substr(usize start, clamp until) const noexcept -> txt<F>;
-			constexpr auto substr(usize start, magic until) const noexcept -> txt<F>;
-			constexpr auto substr(usize start, usize until) const noexcept -> txt<F>;
+			// 𝑓 → list of __slice__, of which is a product of split(s).
+			constexpr auto split(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; };
+			// 𝑓 → list of __slice__, of which is a product of match(s).
+			constexpr auto match(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; };
 
+			// 𝑓 → __slice__, of which is a product of substring.
+			constexpr auto substr(usize start, usize until) const noexcept -> txt<F>;
+			constexpr auto substr(usize start, magic until) const noexcept -> txt<F>;
+			constexpr auto substr(usize start, clamp until) const noexcept -> txt<F>;
+			constexpr auto substr(clamp start, magic until) const noexcept -> txt<F>;
+			constexpr auto substr(clamp start, clamp until) const noexcept -> txt<F>;
+
+			// 𝑓 → code point aware left-to-right iterator.
 			constexpr auto begin() const noexcept -> cursor<'L'>;
 			constexpr auto end() const noexcept -> cursor<'L'>;
 
+			// 𝑓 → code point aware right-to-left iterator.
 			constexpr auto rbegin() const noexcept -> cursor<'R'>;
 			constexpr auto rend() const noexcept -> cursor<'R'>;
 
-			// returns → memo, suitable for both sequential & random access.
+			// 𝑓 → MRU impl, suitable for look-{before/ahead}.
 			template <usize N = 3>
 			constexpr auto it() const noexcept -> std::tuple<window<N>, usize>;
 			template <usize N = 3>
@@ -159,34 +159,8 @@ namespace x69
 			constexpr auto operator[](magic rhs) const noexcept -> handle<'R'>;
 			constexpr auto operator[](clamp rhs) const noexcept -> handle<'R'>;
 
-			// returns → list of __slice__, of which is a product of split(s).
-			constexpr auto split(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; };
-			// returns → list of __slice__, of which is a product of match(s).
-			constexpr auto match(auto&& inˀ) const noexcept -> std::vector<txt<F>> requires requires { txt {inˀ}; };
-
-			// check following(s) in order: __address__, __length__, __content__.
 			constexpr auto operator==(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; };
 			constexpr auto operator!=(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; };
-
-			friend constexpr auto operator==(auto&& lhs, const _& rhs) noexcept -> bool requires requires { txt {lhs}; } && (!std::is_base_of_v<cstr, std::remove_cvref_t<decltype(lhs)>>)
-			{
-				return rhs.operator==(lhs);
-			}
-			friend constexpr auto operator!=(auto&& lhs, const _& rhs) noexcept -> bool requires requires { txt {lhs}; } && (!std::is_base_of_v<cstr, std::remove_cvref_t<decltype(lhs)>>)
-			{
-				return rhs.operator!=(lhs);
-			}
-
-			friend constexpr auto operator+(const _& lhs, auto&& rhs) noexcept -> concat<decltype(lhs),
-			                                                                             decltype(rhs)> requires requires { txt {rhs}; } // (!std::is_base_of_v<cstr, std::remove_cvref_t<decltype(rhs)>>)
-			{
-				return {lhs, rhs};
-			}
-			friend constexpr auto operator+(auto&& lhs, const _& rhs) noexcept -> concat<decltype(lhs),
-			                                                                             decltype(rhs)> requires requires { txt {lhs}; } && (!std::is_base_of_v<cstr, std::remove_cvref_t<decltype(lhs)>>)
-			{
-				return {lhs, rhs};
-			}
 
 		private:
 
@@ -203,12 +177,12 @@ namespace x69
 				)
 				noexcept : ptr {_ptr} {}
 
-				constexpr operator codeᵖᵗ() const noexcept; // getter..?
+				constexpr operator codeᵖᵗ() const&& noexcept; // getter #1
 
-				constexpr auto operator==(codeᵖᵗ rhs) const noexcept -> bool;
-				constexpr auto operator!=(codeᵖᵗ rhs) const noexcept -> bool;
+				constexpr auto operator==(codeᵖᵗ rhs) const&& noexcept -> bool;
+				constexpr auto operator!=(codeᵖᵗ rhs) const&& noexcept -> bool;
 
-				// constexpr auto operator=(codeᵖᵗ rhs) noexcept -> handle&;
+				// constexpr auto operator=(codeᵖᵗ rhs)&& noexcept -> handle&;
 			};
 
 			template <char S> class cursor
@@ -223,7 +197,7 @@ namespace x69
 				using value_type = codeᵖᵗ;
 				using reference = codeᵖᵗ;
 
-				// stl compat {default_initializable}
+				// stl compat := {default_initializable}
 				constexpr  cursor() noexcept = default;
 				constexpr ~cursor() noexcept = default;
 
@@ -245,21 +219,41 @@ namespace x69
 				constexpr auto operator!=(const cursor& rhs) const noexcept -> bool;
 			};
 
-			template <usize N> class window
+			template <long N> class window
 			{
 				const unit* beg;
 				const unit* end;
 
-				WORD map;
+				WORD mapᴸ {NxN};
+				WORD mapᴿ {NxN};
 
-				struct log { usize key {0};
-				             isize off {0}; } logs[N];
+				struct logᴸ { usize key {0};
+				              usize off {0}; } logsᴸ[N];
+				struct logᴿ { usize key {0};
+				              usize off {0}; } logsᴿ[N];
+
+			public:
+
+				friend _; // {🔓}
+				constexpr window
+				(
+					decltype(beg) _beg,
+					decltype(end) _end
+				)
+				noexcept : beg {_beg},
+				           end {_end} {}
+
+				constexpr auto operator[](usize rhs) noexcept -> handle<'L'>;
+				constexpr auto operator[](magic rhs) noexcept -> handle<'R'>;
+				constexpr auto operator[](clamp rhs) noexcept -> handle<'R'>;
+
+			private:
 
 				// ```
-				// where N(3) = | 0 1 1 | where N(4) = | 0 1 1 1 |
-				//              | 0 0 1 |              | 0 0 1 1 |
-				//              | 0 0 0 |              | 0 0 0 1 |
-				//                                     | 0 0 0 0 |
+				// where N(3) = │ 0 1 1 │ where N(4) = │ 0 1 1 1 │
+				//              │ 0 0 1 │              │ 0 0 1 1 │
+				//              │ 0 0 0 │              │ 0 0 0 1 │
+				//                                     │ 0 0 0 0 │
 				// ```
 				static constexpr auto NxN {[]
 				{
@@ -283,9 +277,9 @@ namespace x69
 
 				// given __N__ = __3__
 				// ```
-				// mask[0] = | 1 1 1 | mask[1] = | 0 0 0 | mask[2] = | 0 0 0 |
-				//           | 0 0 0 |           | 1 1 1 |           | 0 0 0 |
-				//           | 0 0 0 |           | 0 0 0 |           | 1 1 1 |
+				// mask[0] = │ 1 1 1 │ mask[1] = │ 0 0 0 │ mask[2] = │ 0 0 0 │
+				//           │ 0 0 0 │           │ 1 1 1 │           │ 0 0 0 │
+				//           │ 0 0 0 │           │ 0 0 0 │           │ 1 1 1 │
 				// ```
 				static constexpr auto ROWᴺ {[]
 				{
@@ -306,9 +300,9 @@ namespace x69
 
 				// given __N__ = __3__
 				// ```
-				// mask[0] = | 0 1 1 | mask[1] = | 1 0 1 | mask[2] = | 1 1 0 |
-				//           | 0 1 1 |           | 1 0 1 |           | 1 1 0 |
-				//           | 0 1 1 |           | 1 0 1 |           | 1 1 0 |
+				// mask[0] = │ 0 1 1 │ mask[1] = │ 1 0 1 │ mask[2] = │ 1 1 0 │
+				//           │ 0 1 1 │           │ 1 0 1 │           │ 1 1 0 │
+				//           │ 0 1 1 │           │ 1 0 1 │           │ 1 1 0 │
 				// ```
 				static constexpr auto COLᴺ {[]
 				{
@@ -335,208 +329,299 @@ namespace x69
 				static_assert(0 < N && N * N <= sizeof(WORD) * 8, "[1, 32]");
 
 				// returns → [MRU...LRU] in std::array
-				constexpr auto _ranks() const noexcept -> std::array<u8, N>;
-
-			public:
-
-				friend _; // {🔓}
-				constexpr window
-				(
-					decltype(beg) _beg,
-					decltype(end) _end
-				)
-				noexcept : beg {_beg},
-				           end {_end},
-				           map { NxN} {}
-
-				constexpr auto operator[](usize rhs) noexcept -> handle<'L'>;
-				constexpr auto operator[](magic rhs) noexcept -> handle<'R'>;
-				constexpr auto operator[](clamp rhs) noexcept -> handle<'R'>;
-			};
-
-			template <typename... Tᴺ> class concat
-			{
-				template <typename T> using lifeᵀᴹ = std::conditional_t // lval := ref
-				<                                                       // rval := val
-					std::is_lvalue_reference_v<T>, const std::remove_cvref_t<T>&,
-					                               /*&*/ std::remove_cvref_t<T>>;
-
-				std::tuple<lifeᵀᴹ<Tᴺ>...> args;
-
-				template <char S>        class handle;
-				template <char S> friend class handle;
-
-				template <char S>        class cursor;
-				template <char S> friend class cursor;
-
-			public:
-
-				friend _; // {🔓}
-				constexpr concat
-				(
-					lifeᵀᴹ<Tᴺ>... _args
-				)
-				noexcept : args {_args...} {};
-
-				template <typename Fˀ,
-				          typeᵐᵉᵐˀ Aˀ>
-				// flush; materialize?
-				constexpr operator str<Fˀ, Aˀ>() const noexcept;
-
-				constexpr auto begin() const noexcept -> cursor<'L'>;
-				constexpr auto end() const noexcept -> cursor<'L'>;
-
-				constexpr auto rbegin() const noexcept -> cursor<'R'>;
-				constexpr auto rend() const noexcept -> cursor<'R'>;
-
-				constexpr auto operator[](usize rhs) const noexcept -> handle<'L'>;
-				constexpr auto operator[](magic rhs) const noexcept -> handle<'R'>;
-				constexpr auto operator[](clamp rhs) const noexcept -> handle<'R'>;
-
-				friend constexpr auto operator==(const concat& lhs, auto&& rhs) noexcept -> bool requires requires { txt {rhs}; } // (!std::is_base_of_v<concat, std::remove_cvref_t<decltype(rhs)>>)
-				{
-					return std::ranges::equal(lhs, txt {rhs});
-				}
-				friend constexpr auto operator!=(auto&& lhs, const concat& rhs) noexcept -> bool requires requires { txt {lhs}; } && (!std::is_base_of_v<concat, std::remove_cvref_t<decltype(lhs)>>)
-				{
-					return !std::ranges::equal(txt {lhs}, rhs);
-				}
-
-				friend constexpr auto operator+(const concat& lhs, auto&& rhs) noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; } // (!std::is_base_of_v<concat, std::remove_cvref_t<decltype(rhs)>>)
-				{
-					return std::apply([&](auto&&... lhs) -> concat<Tᴺ..., decltype(rhs)> { return {std::forward<decltype(lhs)>(lhs)..., std::forward<decltype(rhs)>(rhs)}; }, lhs.args);
-				}
-				friend constexpr auto operator+(auto&& lhs, const concat& rhs) noexcept -> concat<decltype(lhs), Tᴺ...> requires requires { txt {lhs}; } && (!std::is_base_of_v<concat, std::remove_cvref_t<decltype(lhs)>>)
-				{
-					return std::apply([&](auto&&... rhs) -> concat<decltype(lhs), Tᴺ...> { return {std::forward<decltype(lhs)>(lhs), std::forward<decltype(rhs)>(rhs)...}; }, rhs.args);
-				}
-
-				   template <typename... Tᴹ> friend constexpr auto operator+(const concat& lhs, concat<Tᴹ...>&& rhs) noexcept -> concat<Tᴺ..., Tᴹ...> // (!std::is_base_of_v<concat, std::remove_cvref_t<decltype(rhs)>>)
-				   {
-				   	return std::apply([&](auto&&... args) -> concat<decltype(lhs), Tᴺ...> { return {std::forward<decltype(args)>(args)...}; }, std::tuple_cat(lhs.args, rhs.args));
-				   }
-				// template <typename... Tᴹ> friend constexpr auto operator+(concat<Tᴹ...>&& lhs, const concat& rhs) noexcept -> concat<Tᴺ..., Tᴹ...> && (!std::is_base_of_v<concat, std::remove_cvref_t<decltype(lhs)>>)
-				// {
-				//  return std::apply([&](auto&&... args) -> concat<decltype(lhs), Tᴺ...> { return {std::forward<decltype(args)>(args)...}; }, std::tuple_cat(lhs.args, rhs.args));
-				// }
-
-			private:
-
-				template <char S> class needle
-				{
-					const concat* src;
-					// buffer ?meta?
-					usize       ctx;
-					const void* beg;
-					const void* end;
-					const void* ptr;
-
-				public:
-
-					constexpr needle
-					(
-						decltype(src) _src,
-						decltype(ctx) _ctx,
-						decltype(beg) _beg,
-						decltype(end) _end,
-						decltype(ptr) _ptr
-					)
-					noexcept : src {_src},
-					           ctx {_ctx},
-					           beg {_beg},
-					           end {_end},
-					           ptr {_ptr} {}
-
-					constexpr auto operator*() const noexcept -> codeᵖᵗ;
-
-					constexpr auto operator++(   ) noexcept -> needle&;
-					constexpr auto operator--(   ) noexcept -> needle&;
-					constexpr auto operator++(int) noexcept -> needle;
-					constexpr auto operator--(int) noexcept -> needle;
-
-					constexpr auto operator==(const needle& rhs) const noexcept -> bool;
-					constexpr auto operator!=(const needle& rhs) const noexcept -> bool;
-				};
-
-				template <char S> class handle
-				{
-					needle<S> ptr {0,0,0,0,0};
-
-				public:
-
-					constexpr handle
-					(
-						decltype(ptr) _ptr
-					)
-					noexcept : ptr {_ptr} {}
-
-					constexpr operator codeᵖᵗ() const noexcept; // getter..?
-	
-					constexpr auto operator==(codeᵖᵗ rhs) const noexcept -> bool;
-					constexpr auto operator!=(codeᵖᵗ rhs) const noexcept -> bool;
-	
-					// constexpr auto operator=(codeᵖᵗ rhs) noexcept -> handle&;
-				};
-
-				template <char S> class cursor
-				{
-					needle<S> ptr {0,0,0,0,0};
-
-				public:
-
-					using iterator_category = std::bidirectional_iterator_tag;
-					using iterator_concept = std::bidirectional_iterator_tag;
-					using difference_type = std::ptrdiff_t;
-					using value_type = codeᵖᵗ;
-					using reference = codeᵖᵗ;
-
-					// stl compat {default_initializable}
-					constexpr  cursor() noexcept = default;
-					constexpr ~cursor() noexcept = default;
-
-					constexpr cursor
-					(
-						decltype(ptr) _ptr
-					)
-					noexcept : ptr {_ptr} {}
-
-					constexpr auto operator*() const noexcept -> value_type;
-
-					constexpr auto operator++(   ) noexcept -> cursor&;
-					constexpr auto operator--(   ) noexcept -> cursor&;
-					constexpr auto operator++(int) noexcept -> cursor;
-					constexpr auto operator--(int) noexcept -> cursor;
-
-					constexpr auto operator==(const cursor& rhs) const noexcept -> bool;
-					constexpr auto operator!=(const cursor& rhs) const noexcept -> bool;
-				};
+				constexpr auto _ranksᴸ() const noexcept -> std::array<u8, N>;
+				// returns → [MRU...LRU] in std::array
+				constexpr auto _ranksᴿ() const noexcept -> std::array<u8, N>;
 			};
 
 		protected:
 
-			template <char  S> using cursor_t = cursor<S>;
-			template <char  S> using handle_t = handle<S>;
-			template <usize N> using window_t = window<N>;
+			template <char S> using cursor_t = cursor<S>;
+			template <char S> using handle_t = handle<S>;
+			template <long N> using window_t = window<N>;
 
-			template <typename Tᵒᵇʲ,
-			          typename Tᵒᵘᵗ> static constexpr auto use(const auto* obj, Tᵒᵘᵗ Tᵒᵇʲ::*ptr) noexcept -> const Tᵒᵘᵗ&
-			requires
+			template <typename Tˢʳᶜ,
+			          typename Tᵒᵘᵗ>
+			inline static constexpr auto use(const auto* obj, Tᵒᵘᵗ Tˢʳᶜ::*ptr) noexcept -> const Tᵒᵘᵗ& requires // jailbreak
 			(
-				std::is_base_of_v<Tᵒᵇʲ, std::remove_cvref_t<decltype(*obj)>> && std::is_member_object_pointer_v<Tᵒᵘᵗ Tᵒᵇʲ::*>
+				std::is_base_of_v<Tˢʳᶜ, std::remove_cvref_t<decltype(*obj)>> && std::is_member_object_pointer_v<Tᵒᵘᵗ Tˢʳᶜ::*>
 			)
 			{
-				return static_cast<const Tᵒᵇʲ*>(obj)->*ptr;
+				return static_cast<const Tˢʳᶜ*>(obj)->*ptr;
 			};
-			template <typename Tᵒᵇʲ,
-			          typename Tᵒᵘᵗ> static constexpr auto use(/*&*/ auto* obj, Tᵒᵘᵗ Tᵒᵇʲ::*ptr) noexcept -> /*&*/ Tᵒᵘᵗ&
-			requires
+
+			template <typename Tˢʳᶜ,
+			          typename Tᵒᵘᵗ>
+			inline static constexpr auto use(/*&*/ auto* obj, Tᵒᵘᵗ Tˢʳᶜ::*ptr) noexcept -> /*&*/ Tᵒᵘᵗ& requires // jailbreak
 			(
-				std::is_base_of_v<Tᵒᵇʲ, std::remove_cvref_t<decltype(*obj)>> && std::is_member_object_pointer_v<Tᵒᵘᵗ Tᵒᵇʲ::*>
+				std::is_base_of_v<Tˢʳᶜ, std::remove_cvref_t<decltype(*obj)>> && std::is_member_object_pointer_v<Tᵒᵘᵗ Tˢʳᶜ::*>
 			)
 			{
-				return static_cast</*&*/ Tᵒᵇʲ*>(obj)->*ptr;
+				return static_cast</*&*/ Tˢʳᶜ*>(obj)->*ptr;
 			};
 		};
+
+		template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) class concat
+		{
+			typedef std::conditional_t<sizeof...(Tᴺ) <= std::numeric_limits<u8>::max(), u8,
+			        std::conditional_t<sizeof...(Tᴺ) <= std::numeric_limits<u16>::max(), u16,
+			        std::conditional_t<sizeof...(Tᴺ) <= std::numeric_limits<u32>::max(), u32,
+			        std::conditional_t<sizeof...(Tᴺ) <= std::numeric_limits<u64>::max(), u64,
+			// just enough
+			usize>>>> slot;
+
+			template <typename T> using ε = std::conditional_t // lifetime
+			<
+				std::is_rvalue_reference_v<T>, /*&*/ std::remove_cvref_t<T>,
+				                               const std::remove_cvref_t<T>&
+			>;
+
+			const std::tuple<ε<Tᴺ>...> args;
+
+			const slot MINᴵ;
+			const slot MAXᴵ;
+
+			template <char S>        class needle;
+			template <char S> friend class needle;
+
+			template <char S>        class handle;
+			template <char S> friend class handle;
+
+			template <char S>        class cursor;
+			template <char S> friend class cursor;
+
+			template <typename... Tᴹ> // befriend concat<Ts...>; Ts := Tᴺ
+			requires (requires { ::x69::txt {std::declval<Tᴹ>()}; } && ...)
+			friend class /**/ concat; // befriend concat<Ts...>; Ts := Tᴺ
+
+		public:
+
+			constexpr concat
+			(
+				ε<Tᴺ>... _args
+			)
+			noexcept : args {std::forward<ε<Tᴺ>>(_args)...},
+			// [IIFE]
+			MINᴵ {[&]
+			{
+				constexpr const auto N {sizeof...(Tᴺ) * 0};
+
+				slot out;
+
+				[&]<usize... I>(std::index_sequence<I...>)
+				{
+					([&]<typename Fˀ>(txt<Fˀ> _)
+					{
+						if (_.size() == 0) return false;
+
+						out = N + I;
+						// breakout
+						return true;
+					}
+					(txt {std::get<N + I>(args)}) || ...);
+				}
+				(std::make_index_sequence<sizeof...(Tᴺ)>{});
+
+				return out;
+			}
+			()},
+			// [IIFE]
+			MAXᴵ {[&]
+			{
+				constexpr const auto N {sizeof...(Tᴺ) - 1};
+
+				slot out;
+
+				[&]<usize... I>(std::index_sequence<I...>)
+				{
+					([&]<typename Fˀ>(txt<Fˀ> _)
+					{
+						if (_.size() == 0) return false;
+
+						out = N - I;
+						// breakout
+						return true;
+					}
+					(txt {std::get<N - I>(args)}) || ...);
+				}
+				(std::make_index_sequence<sizeof...(Tᴺ)>{});
+
+				return out;
+			}
+			()}
+			{
+				// assert(MINᴵ != MAXᴵ);
+			};
+
+			template <typename Fˀ,
+			          typeᵃʳᵍˢ Aˀ>
+			// flush; materialize
+			constexpr operator str<Fˀ, Aˀ>() const noexcept;
+
+			constexpr auto begin() const noexcept -> cursor<'L'>;
+			constexpr auto end() const noexcept -> cursor<'L'>;
+
+			constexpr auto rbegin() const noexcept -> cursor<'R'>;
+			constexpr auto rend() const noexcept -> cursor<'R'>;
+
+			constexpr auto operator[](usize rhs) const noexcept -> handle<'L'>;
+			constexpr auto operator[](magic rhs) const noexcept -> handle<'R'>;
+			constexpr auto operator[](clamp rhs) const noexcept -> handle<'R'>;
+
+			constexpr auto operator==(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; };
+			template <typename... Tᴹ>
+			constexpr auto operator==(const concat<Tᴹ...>& rhs) const noexcept -> bool;
+
+			constexpr auto operator!=(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; };
+			template <typename... Tᴹ>
+			constexpr auto operator!=(const concat<Tᴹ...>& rhs) const noexcept -> bool;
+
+			constexpr auto operator+(auto&& rhs) const& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; };
+			template <typename... Tᴹ>
+			constexpr auto operator+(const concat<Tᴹ...>& rhs) const& noexcept -> concat<Tᴺ..., Tᴹ...>;
+
+			constexpr auto operator+(auto&& rhs) const&& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; };
+			template <typename... Tᴹ>
+			constexpr auto operator+(const concat<Tᴹ...>& rhs) const&& noexcept -> concat<Tᴺ..., Tᴹ...>;
+
+			// reverse operator (A == B)
+			friend constexpr auto operator==(auto&& lhs, const concat& rhs) noexcept -> bool requires requires { txt {lhs}; } && (!requires { []<typename... Tᴹ>(const concat<Tᴹ...>){}(lhs); })
+			{
+				return rhs.operator==(lhs);
+			}
+
+			// reverse operator (A != B)
+			friend constexpr auto operator!=(auto&& lhs, const concat& rhs) noexcept -> bool requires requires { txt {lhs}; } && (!requires { []<typename... Tᴹ>(const concat<Tᴹ...>){}(lhs); })
+			{
+				return rhs.operator!=(lhs);
+			}
+
+			// reverse operator (A + B)
+			friend constexpr auto operator+(auto&& lhs, const concat& rhs) noexcept -> concat<decltype(lhs), Tᴺ...> requires requires { txt {lhs}; } && (!requires { []<typename... Tᴹ>(const concat<Tᴹ...>){}(lhs); })
+			{
+				return std::make_from_tuple<concat<decltype(lhs), Tᴺ...>>(std::tuple_cat(std::forward_as_tuple(lhs), rhs.args));
+			}
+			friend constexpr auto operator+(auto&& lhs, const concat&& rhs) noexcept -> concat<decltype(lhs), Tᴺ...> requires requires { txt {lhs}; } && (!requires { []<typename... Tᴹ>(const concat<Tᴹ...>){}(lhs); })
+			{
+				return std::make_from_tuple<concat<decltype(lhs), Tᴺ...>>(std::tuple_cat(std::forward_as_tuple(lhs), rhs.args));
+			}
+
+		private:
+
+			constexpr auto _atᴸᵀᴿ(const slot& i, auto&& fn) const noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+			-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...)); // compat; MINᴵ < I < MAXᴵ & fn must accept txt<?>
+
+			constexpr auto _atᴿᵀᴸ(const slot& i, auto&& fn) const noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+			-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...)); // compat; MINᴵ < I < MAXᴵ & fn must accept txt<?>
+
+		private:
+
+			template <char S> class needle
+			{
+				const concat* src;
+				// IDX! into args
+				slot ctx; // > 0
+				// NOT! half open
+				const void* beg;
+				const void* end;
+				const void* ptr;
+
+			public:
+
+				constexpr needle
+				(
+					decltype(src) _src,
+					decltype(ctx) _ctx,
+					decltype(beg) _beg,
+					decltype(end) _end,
+					decltype(ptr) _ptr
+				)
+				noexcept : src {_src},
+				           ctx {_ctx},
+				           beg {_beg},
+				           end {_end},
+				           ptr {_ptr} {}
+
+				constexpr auto operator*() const noexcept -> codeᵖᵗ;
+
+				constexpr auto operator++(   ) noexcept -> needle&;
+				constexpr auto operator--(   ) noexcept -> needle&;
+				constexpr auto operator++(int) noexcept -> needle;
+				constexpr auto operator--(int) noexcept -> needle;
+
+				constexpr auto operator==(const needle& rhs) const noexcept -> bool;
+				constexpr auto operator!=(const needle& rhs) const noexcept -> bool;
+
+			// private:
+
+				template <typename F> constexpr auto _HOᴼ(txt<F> inˀ) noexcept -> void;
+				template <typename F> constexpr auto _HOᴺ(txt<F> inˀ) noexcept -> void;
+
+				template <typename F> constexpr auto _CIᴼ(txt<F> inˀ) noexcept -> void;
+				template <typename F> constexpr auto _CIᴺ(txt<F> inˀ) noexcept -> void;
+			};
+
+			template <char S> class handle
+			{
+				needle<S> ptr {0, 0, 0, 0, 0};
+
+			public:
+
+				constexpr handle
+				(
+					decltype(ptr) _ptr
+				)
+				noexcept : ptr {_ptr} {}
+
+				constexpr operator codeᵖᵗ() const&& noexcept; // getter #1
+
+				constexpr auto operator==(codeᵖᵗ rhs) const&& noexcept -> bool;
+				constexpr auto operator!=(codeᵖᵗ rhs) const&& noexcept -> bool;
+
+				// constexpr auto operator=(codeᵖᵗ rhs)&& noexcept -> handle&;
+			};
+
+			template <char S> class cursor
+			{
+				needle<S> ptr {0, 0, 0, 0, 0};
+
+			public:
+
+				using iterator_category = std::bidirectional_iterator_tag;
+				using iterator_concept = std::bidirectional_iterator_tag;
+				using difference_type = std::ptrdiff_t;
+				using value_type = codeᵖᵗ;
+				using reference = codeᵖᵗ;
+
+				// stl compat {default_initializable}
+				constexpr  cursor() noexcept = default;
+				constexpr ~cursor() noexcept = default;
+
+				constexpr cursor
+				(
+					decltype(ptr) _ptr
+				)
+				noexcept : ptr {_ptr} {}
+
+				constexpr auto operator*() const noexcept -> value_type;
+
+				constexpr auto operator++(   ) noexcept -> cursor&;
+				constexpr auto operator--(   ) noexcept -> cursor&;
+				constexpr auto operator++(int) noexcept -> cursor;
+				constexpr auto operator--(int) noexcept -> cursor;
+
+				constexpr auto operator==(const cursor& rhs) const noexcept -> bool;
+				constexpr auto operator!=(const cursor& rhs) const noexcept -> bool;
+			};
+		};
+
+		constexpr auto operator+(auto&& lhs,
+		                         auto&& rhs) noexcept -> concat<decltype(lhs),
+		                                                        decltype(rhs)> requires requires { txt {std::declval<decltype(lhs)>()}; }
+		                                                                             && requires { txt {std::declval<decltype(rhs)>()}; }
+		{
+			return std::make_from_tuple<concat<decltype(lhs), decltype(rhs)>>(std::forward_as_tuple(lhs, rhs));
+		}
 	}
 
 	template <typename F> class txt final : public API::cstr<txt<F>, F>
@@ -549,11 +634,13 @@ namespace x69
 		const unit* head;
 		const unit* tail;
 
-		// befriend to every instantiation thereof of IMPL(s)
-		template <typename, typeᵐᵉᵐˀ> friend class str;
-		template <typename          > friend class txt;
-		// befriend to every instantiation thereof of CRTP(s)
+		template <typename, typeᵃʳᵍˢ> friend class str      ;
+		template <typename          > friend class txt      ;
 		template <typename, typename> friend class API::cstr;
+
+		template <typename... Tᴺ> // condition relies on txt's constructor
+			requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...)
+		friend class API::concat; // condition relies on txt's constructor
 
 	public:
 
@@ -563,7 +650,10 @@ namespace x69
 			decltype(tail) _tail
 		)
 		noexcept : head {_head},
-		           tail {_tail} {}
+		           tail {_tail}
+		{
+			assert(head <= tail);
+		}
 
 		template <usize N>
 		// from {literal}
@@ -571,42 +661,49 @@ namespace x69
 		(
 			const unit (&init)[N]
 		)
-		noexcept : head {&init[N - N]},
-		           tail {&init[N - 1]} {}
+		noexcept : txt(&init[N - N],
+		               &init[N - 1]) {}
 
-		template <typeᵐᵉᵐˀ A>
-		// from {x69::str}
+		template <typeᵃʳᵍˢ A>
+		// from {x69::str<F>}
 		constexpr txt
 		(
 			const str<F, A>& init
 		)
-		noexcept : head {init._head()},
-		           tail {init._tail()} {}
+		noexcept : txt(init._head(),
+		               init._tail()) {}
+
+		constexpr txt // ASCII
+		(
+			const char& init
+		)
+		noexcept requires (std::is_same_v<F, ASCII>) : txt(&init + 0,
+		                                                   &init + 1) {}
 
 		constexpr txt // UTF-8
 		(
-			const char8_t& _
+			const char8_t& init
 		)
-		noexcept requires (std::is_same_v<F, UTF_8>) : head {&_ + 0},
-		                                               tail {&_ + 1} {}
+		noexcept requires (std::is_same_v<F, UTF_8>) : txt(&init + 0,
+		                                                   &init + 1) {}
 
 		constexpr txt // UTF-16
 		(
-			const char16_t& _
+			const char16_t& init
 		)
-		noexcept requires (std::is_same_v<F, UTF_16>) : head {&_ + 0},
-		                                                tail {&_ + 1} {}
+		noexcept requires (std::is_same_v<F, UTF_16>) : txt(&init + 0,
+		                                                    &init + 1) {}
 
 		constexpr txt // UTF-32
 		(
-			const char32_t& _
+			const char32_t& init
 		)
-		noexcept requires (std::is_same_v<F, UTF_32>) : head {&_ + 0},
-		                                                tail {&_ + 1} {}
+		noexcept requires (std::is_same_v<F, UTF_32>) : txt(&init + 0,
+		                                                    &init + 1) {}
 	};
 
 	template <typename F,
-	          typeᵐᵉᵐˀ A> class str final : public API::cstr<str<F,
+	          typeᵃʳᵍˢ A> class str final : public API::cstr<str<F,
 	                                                             A>, F>
 	{
 		typedef API::cstr<str, F> super;
@@ -617,16 +714,18 @@ namespace x69
 		template <char S>        class handleᵐᵘᵗ;
 		template <char S> friend class handleᵐᵘᵗ;
 
-		template <usize N>        class windowᵐᵘᵗ;
-		template <usize N> friend class windowᵐᵘᵗ;
+		template <long N>        class windowᵐᵘᵗ;
+		template <long N> friend class windowᵐᵘᵗ;
 
-		// befriend to every instantiation thereof of IMPL(s)
-		template <typename, typeᵐᵉᵐˀ> friend class str;
-		template <typename          > friend class txt;
-		// befriend to every instantiation thereof of CRTP(s)
+		template <typename, typeᵃʳᵍˢ> friend class str      ;
+		template <typename          > friend class txt      ;
 		template <typename, typename> friend class API::cstr;
 
-		enum mode : BYTE
+		template <typename... Tᴺ> // condition relies on txt's constructor
+			requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...)
+		friend class API::concat; // condition relies on txt's constructor
+
+		enum mode : byte
 		{
 			SSO = std::endian::native == std::endian::little ? 0b00000000
 			                                                 : 0b00000000,
@@ -658,21 +757,22 @@ namespace x69
 		{
 			unit small [sizeof(blob) / sizeof(unit)];
 			blob large                              ;
-			BYTE bytes [sizeof(blob) / sizeof(char)];
+			byte bytes [sizeof(blob) / sizeof(char)];
 		};
 
-		constexpr auto _mode() const noexcept -> mode;
+		   constexpr auto _mode() const noexcept -> mode;
+		// constexpr auto _hash() const noexcept -> byte;
 
 		constexpr auto _head() const noexcept -> const unit*;
 		constexpr auto _head() /*&*/ noexcept -> /*&*/ unit*;
 		constexpr auto _tail() const noexcept -> const unit*;
 		constexpr auto _tail() /*&*/ noexcept -> /*&*/ unit*;
 
-		constexpr auto _SSOᴺ(usize inˀ) noexcept -> void;
+		constexpr auto _SSO23(usize inˀ) noexcept -> void;
 
-		template <char  S> using handleᶠⁱⁿ = typename API::cstr<str, F>::template handle_t<S>;
-		template <char  S> using cursorᶠⁱⁿ = typename API::cstr<str, F>::template cursor_t<S>;
-		template <usize N> using windowᶠⁱⁿ = typename API::cstr<str, F>::template window_t<N>;
+		template <char S> using handleᶠⁱⁿ = typename super::template handle_t<S>;
+		template <char S> using cursorᶠⁱⁿ = typename super::template cursor_t<S>;
+		template <long N> using windowᶠⁱⁿ = typename super::template window_t<N>;
 
 	public:
 
@@ -694,11 +794,11 @@ namespace x69
 		constexpr  str() noexcept;
 		constexpr ~str() noexcept;
 
-		COPY_CONSTRUCTOR(str);
-		MOVE_CONSTRUCTOR(str);
+		constructᶜᵒᵖʸ(str);
+		constructᵐᵒᵛᵉ(str);
 
-		COPY_ASSIGNMENT(str);
-		MOVE_ASSIGNMENT(str);
+		assignmentᶜᵒᵖʸ(str);
+		assignmentᵐᵒᵛᵉ(str);
 
 		// gets the number of code units it can hold, excluding {null-term}.
 		constexpr auto space(/* get */) const noexcept -> usize;
@@ -740,7 +840,7 @@ namespace x69
 			)
 			noexcept : handleᶠⁱⁿ<S>(_ctx), src {_src} {}
 
-			constexpr auto operator=(codeᵖᵗ rhs) noexcept -> handleᵐᵘᵗ&;
+			constexpr auto operator=(codeᵖᵗ rhs)&& noexcept -> handleᵐᵘᵗ&;
 		};
 
 		template <char S> class cursorᵐᵘᵗ : public cursorᶠⁱⁿ<S>
@@ -759,7 +859,7 @@ namespace x69
 			// constexpr auto operator=(codeᵖᵗ rhs) noexcept -> handleᵐᵘᵗ&;
 		};
 
-		template <usize N> class windowᵐᵘᵗ : public windowᶠⁱⁿ<N>
+		template <long N> class windowᵐᵘᵗ : public windowᶠⁱⁿ<N>
 		{
 			str* src;
 
@@ -794,7 +894,7 @@ namespace x69
 				)
 				noexcept : handleᵐᵘᵗ<S>(_ctx), src {_src} {}
 
-				constexpr auto operator=(codeᵖᵗ rhs) noexcept -> handleᵃˡᵗ&;
+				constexpr auto operator=(codeᵖᵗ rhs)&& noexcept -> handleᵃˡᵗ&;
 			};
 		};
 	};
@@ -843,9 +943,9 @@ namespace x69
 		          typename Fʳʰˢ> static constexpr auto search(const typename Fˡʰˢ::codeᵘᵗ* lhs0, const typename Fˡʰˢ::codeᵘᵗ* lhsN,
 		                                                      const typename Fʳʰˢ::codeᵘᵗ* rhs0, const typename Fʳʰˢ::codeᵘᵗ* rhsN, auto&& fn)
 		// info {error-free} & {interface}
-		noexcept(std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
-		                                                   const typename Fʳʰˢ::codeᵘᵗ*>) -> void requires (std::is_invocable_r_v<bool, decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
-		                                                                                                                                              const typename Fʳʰˢ::codeᵘᵗ*>);
+		noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
+		                                                    const typename Fʳʰˢ::codeᵘᵗ*>) -> void requires (std::is_invocable_r_v<bool, decltype(fn), const typename Fʳʰˢ::codeᵘᵗ*,
+		                                                                                                                                               const typename Fʳʰˢ::codeᵘᵗ*>);
 
 		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize off) noexcept -> decltype(head);
 		template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize off) noexcept -> decltype(head);
@@ -856,42 +956,23 @@ namespace x69
 		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp off) noexcept -> decltype(head);
 		template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp off) noexcept -> decltype(head);
 
-		   template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>;
-		// template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>;
-
-		   template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, magic end) noexcept -> txt<Fᵒᵘᵗ>;
-		// template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, magic end) noexcept -> txt<Fᵒᵘᵗ>;
-
-		   template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>;
-		// template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>;
-
-		   template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, magic end) noexcept -> txt<Fᵒᵘᵗ>;
-		// template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, magic end) noexcept -> txt<Fᵒᵘᵗ>;
-
-		   template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, usize end) noexcept -> txt<Fᵒᵘᵗ>;
-		// template <typename Fᵒᵘᵗ> static constexpr auto substr(/*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* head, /*&*/ typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, usize end) noexcept -> txt<Fᵒᵘᵗ>;
+		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, usize end) noexcept -> txt<Fᵒᵘᵗ>;
+		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, magic end) noexcept -> txt<Fᵒᵘᵗ>;
+		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, usize beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>;
+		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, magic end) noexcept -> txt<Fᵒᵘᵗ>;
+		template <typename Fᵒᵘᵗ> static constexpr auto substr(const typename Fᵒᵘᵗ::codeᵘᵗ* head, const typename Fᵒᵘᵗ::codeᵘᵗ* tail, clamp beg, clamp end) noexcept -> txt<Fᵒᵘᵗ>;
 	};
 
-	inline auto operator<<(std::ostream& os, auto&& rval) noexcept -> std::ostream& requires requires { txt {rval}; }
+	inline auto operator<<(std::ostream& os, auto&& inˀ) noexcept -> std::ostream& requires
+	(
+		std::is_nothrow_convertible_v<std::ranges::range_value_t<decltype(inˀ)>, x69::codeᵖᵗ>
+	)
 	{
-		typedef decltype(os) forward_t;
-	
-		for (const auto code : txt {rval})
+		for (x69::codeᵖᵗ x : inˀ)
 		{
-			::operator<<(os, code);
+			::operator<<(os, x);
 		}
-		return std::forward<forward_t>(os);
-	}
-	
-	inline auto operator<<(std::istream& is, auto&& rval) noexcept -> std::istream& requires requires { txt {rval}; }
-	{
-		typedef decltype(is) forward_t;
-	
-		for (const auto code : txt {rval})
-		{
-			::operator>>(is, code);
-		}
-		return std::forward<forward_t>(is);
+		return os;
 	}
 
 	template <template <typename> typename Aˀ = std::allocator> static auto fileof(auto&& path) noexcept -> std::optional
@@ -978,54 +1059,76 @@ namespace x69
 			return {UTF8_STD, UTF8_STD & 0xF};
 		};
 
-		constexpr auto write_as_native = []<typename Fˀ>(std::ifstream& ifs, str<Fˀ, Aˀ>& out)
+		constexpr auto nrml_crlf_same = []<typename Fˀ>(std::ifstream& ifs, str<Fˀ, Aˀ>& out)
 		{
-			   typedef typename Fˀ::codeᵘᵗ unitˣ;
-			// typedef typename Fᵞ::codeᵘᵗ unitᵞ;
+			typedef typename Fˀ::codeᵘᵗ unitˀ;
 
-			unitˣ buffer;
+			unitˀ buff;
 
-			unitˣ* /*&*/ dest {out._head()};
-			unitˣ* const head {out._head()};
+			unitˀ* /*&*/ dest {out._head()};
+			unitˀ* const head {out._head()};
 
-			while (ifs.read(reinterpret_cast<char*>(&buffer), sizeof(unitˣ)))
+			while (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)))
 			{
-				if (buffer == '\r'
+				dedupe:
+				if (buff == '\r'
 				    &&
-				    ifs.read(reinterpret_cast<char*>(&buffer), sizeof(unitˣ))
-				    &&
-				    buffer != '\n')
+				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) ?  buff != '\n'
+				                                                             : *dest != '\n')
+				)
 				{
 					*(dest++) = '\n';
+					// fix; '\r' EOF
+					if (!ifs.good())
+					{
+						goto badbit;
+					}
+					// fix; .."\r\r"
+					if (buff == '\r')
+					{
+						goto dedupe;
+					}
 				}
-				*(dest++) = buffer;
+				*(dest++) = buff;
 			}
-			out._SSOᴺ(dest - head);
+			badbit:
+			out._SSO23(dest - head);
 		};
 
-		constexpr auto write_as_exotic = []<typename Fˀ>(std::ifstream& ifs, str<Fˀ, Aˀ>& out)
+		constexpr auto nrml_crlf_diff = []<typename Fˀ>(std::ifstream& ifs, str<Fˀ, Aˀ>& out)
 		{
-			   typedef typename Fˀ::codeᵘᵗ unitˣ;
-			// typedef typename Fᵞ::codeᵘᵗ unitᵞ;
+			typedef typename Fˀ::codeᵘᵗ unitˀ;
 
-			unitˣ buffer;
+			unitˀ buff;
 
-			unitˣ* /*&*/ dest {out._head()};
-			unitˣ* const head {out._head()};
+			unitˀ* /*&*/ dest {out._head()};
+			unitˀ* const head {out._head()};
 
-			while (ifs.read(reinterpret_cast<char*>(&buffer), sizeof(unitˣ)))
+			while (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)))
 			{
-				if ((buffer = std::byteswap(buffer)) == '\r'
+				dedupe:
+				if ((buff = std::byteswap(buff)) == '\r'
 				    &&
-				    ifs.read(reinterpret_cast<char*>(&buffer), sizeof(unitˣ))
-				    &&
-				    (buffer = std::byteswap(buffer)) != '\n')
+				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) ?  buff != '\n'
+				                                                             : *dest != '\n')
+				)
 				{
 					*(dest++) = '\n';
+					// fix; '\r' EOF
+					if (!ifs.good())
+					{
+						goto badbit;
+					}
+					// fix; .."\r\r"
+					if (buff == '\r')
+					{
+						goto dedupe;
+					}
 				}
-				*(dest++) = buffer;
+				*(dest++) = buff;
 			}
-			out._SSOᴺ(dest - head);
+			badbit:
+			out._SSO23(dest - head);
 		};
 
 		if (std::ifstream ifs {path, std::ios::binary})
@@ -1047,7 +1150,7 @@ namespace x69
 
 					out.spare(max / sizeof(typename decltype(out)::unit));
 
-					/* 📚 endian insensitive */ write_as_native(ifs, out);
+					/* 📚 endian insensitive */ nrml_crlf_same(ifs, out);
 
 					return {out};
 				}
@@ -1057,7 +1160,7 @@ namespace x69
 
 					out.spare(max / sizeof(typename decltype(out)::unit));
 
-					/* 📚 endian insensitive */ write_as_native(ifs, out);
+					/* 📚 endian insensitive */ nrml_crlf_same(ifs, out);
 
 					return {out};
 				}
@@ -1067,8 +1170,8 @@ namespace x69
 
 					out.spare(max / sizeof(typename decltype(out)::unit));
 
-					if constexpr (std::endian::native == std::endian::little) write_as_native(ifs, out);
-					                                                     else write_as_exotic(ifs, out);
+					if constexpr (std::endian::native == std::endian::little) nrml_crlf_same(ifs, out);
+					                                                     else nrml_crlf_diff(ifs, out);
 
 					return {out};
 				}
@@ -1078,8 +1181,8 @@ namespace x69
 
 					out.spare(max / sizeof(typename decltype(out)::unit));
 
-					if constexpr (std::endian::native == std::endian::big) write_as_native(ifs, out);
-					                                                  else write_as_exotic(ifs, out);
+					if constexpr (std::endian::native == std::endian::big) nrml_crlf_same(ifs, out);
+					                                                  else nrml_crlf_diff(ifs, out);
 
 					return {out};
 				}
@@ -1089,8 +1192,8 @@ namespace x69
 
 					out.spare(max / sizeof(typename decltype(out)::unit));
 
-					if constexpr (std::endian::native == std::endian::little) write_as_native(ifs, out);
-					                                                     else write_as_exotic(ifs, out);
+					if constexpr (std::endian::native == std::endian::little) nrml_crlf_same(ifs, out);
+					                                                     else nrml_crlf_diff(ifs, out);
 
 					return {out};
 				}
@@ -1100,8 +1203,8 @@ namespace x69
 
 					out.spare(max / sizeof(typename decltype(out)::unit));
 
-					if constexpr (std::endian::native == std::endian::big) write_as_native(ifs, out);
-					                                                  else write_as_exotic(ifs, out);
+					if constexpr (std::endian::native == std::endian::big) nrml_crlf_same(ifs, out);
+					                                                  else nrml_crlf_diff(ifs, out);
 
 					return {out};
 				}
@@ -1110,25 +1213,17 @@ namespace x69
 		return std::nullopt;
 	}
 
+	#undef CODER_AND_DECODER
+
 	typedef str<ASCII> strˀ;
 	typedef str<UTF_8> str8;
 	typedef str<UTF_16> str16;
 	typedef str<UTF_32> str32;
 
-	str(char&) -> str<ASCII>;
-	str(char8_t&) -> str<UTF_8>;
-	str(char16_t&) -> str<UTF_16>;
-	str(char32_t&) -> str<UTF_32>;
-
 	typedef txt<ASCII> txtˀ;
 	typedef txt<UTF_8> txt8;
 	typedef txt<UTF_16> txt16;
 	typedef txt<UTF_32> txt32;
-
-	txt(char&) -> txt<ASCII>;
-	txt(char8_t&) -> txt<UTF_8>;
-	txt(char16_t&) -> txt<UTF_16>;
-	txt(char32_t&) -> txt<UTF_32>;
 
 	template <usize N> str(const char (&)[N]) -> str<ASCII>;
 	template <usize N> str(const char8_t (&)[N]) -> str<UTF_8>;
@@ -1139,6 +1234,33 @@ namespace x69
 	template <usize N> txt(const char8_t (&)[N]) -> txt<UTF_8>;
 	template <usize N> txt(const char16_t (&)[N]) -> txt<UTF_16>;
 	template <usize N> txt(const char32_t (&)[N]) -> txt<UTF_32>;
+
+	str(const char&) -> str<ASCII>;
+	str(const char8_t&) -> str<UTF_8>;
+	str(const char16_t&) -> str<UTF_16>;
+	str(const char32_t&) -> str<UTF_32>;
+
+	txt(const char&) -> txt<ASCII>;
+	txt(const char8_t&) -> txt<UTF_8>;
+	txt(const char16_t&) -> txt<UTF_16>;
+	txt(const char32_t&) -> txt<UTF_32>;
+
+	#if defined(__GNUC__)
+		[[deprecated("use-after-free")]] txt(char&&) -> txt<ASCII>;
+		[[deprecated("use-after-free")]] txt(char8_t&&) -> txt<UTF_8>;
+		[[deprecated("use-after-free")]] txt(char16_t&&) -> txt<UTF_16>;
+		[[deprecated("use-after-free")]] txt(char32_t&&) -> txt<UTF_32>;
+	#elif defined(__clang__)
+		[[deprecated("use-after-free")]] txt(char&&) -> txt<ASCII>;
+		[[deprecated("use-after-free")]] txt(char8_t&&) -> txt<UTF_8>;
+		[[deprecated("use-after-free")]] txt(char16_t&&) -> txt<UTF_16>;
+		[[deprecated("use-after-free")]] txt(char32_t&&) -> txt<UTF_32>;
+	#elif defined(_MSC_VER)
+		__declspec(deprecated("use-after-free")) txt(char&&) -> txt<ASCII>;
+		__declspec(deprecated("use-after-free")) txt(char8_t&&) -> txt<UTF_8>;
+		__declspec(deprecated("use-after-free")) txt(char16_t&&) -> txt<UTF_16>;
+		__declspec(deprecated("use-after-free")) txt(char32_t&&) -> txt<UTF_32>;
+	#endif
 }
 
 #include "impl/📦.inl"
@@ -1150,11 +1272,6 @@ namespace x69
 #include "impl/🧲/UTF16.inl"
 #include "impl/🧲/UTF32.inl"
 #include "impl/🧲/ASCII.inl"
-
-inline auto operator>>(std::istream& is, char32_t code) noexcept -> std::istream&
-{
-	// TODO
-}
 
 inline auto operator<<(std::ostream& os, char32_t code) noexcept -> std::ostream&
 {
@@ -1189,6 +1306,7 @@ inline auto operator>>(std::istream& is, x69::codeᵖᵗ code) noexcept -> std::
 {
 	return is >> static_cast<char32_t>(code);
 }
+
 inline auto operator<<(std::ostream& os, x69::codeᵖᵗ code) noexcept -> std::ostream&
 {
 	return os << static_cast<char32_t>(code);
