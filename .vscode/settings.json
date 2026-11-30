@@ -3,10 +3,10 @@
 	{
 		".vs": true,
 		".git": true,
+		"build": true,
 		".cache": true,
-		"./build": true,
 		// pkg(s)
-		"./pkg/*/*/": true,
+		"pkg/*/*/": true,
 		// IDE(s)
 		".zed/**": true,
 		// {COMPILE_COMMANDS}

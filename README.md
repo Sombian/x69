@@ -9,4 +9,4 @@ this library aims to encourage **error-as-value**, and explicitly forbids:
 - **INVARIANT VIOLATION**
 - **UNDEFINED BEHAVIOUR**
 
-it requires **C++23** or later, and is compatible w/ `GCC, 'MSVC, `Clang`,  
+it requires **C++23** or later, and is compatible w/ `GCC`, `MSVC`, `Clang`,  
