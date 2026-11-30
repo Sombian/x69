@@ -23,14 +23,15 @@ set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 
-set(CMAKE_C_USE_RESPONSE_FILE_FOR_OBJECTS 0)
-set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_OBJECTS 0)
+set(CMAKE_C_USE_RESPONSE_FILE_FOR_OBJECTS OFF)
+set(CMAKE_C_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
 
-set(CMAKE_C_USE_RESPONSE_FILE_FOR_INCLUDES 0)
-set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_INCLUDES 0)
+set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_OBJECTS OFF)
+set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
 
-add_compile_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:MSVC>>:/Zi;/JMC;/W4;/sdl;/GS;/RTC1;/utf-8>"
-                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU,Clang>>:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
+add_compile_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU>>:-g;-fjmc;-Wall;-Wextra;-Wpedantic>"
+                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:MSVC>>:/Zi;/JMC;/W4;/sdl;/GS;/RTC1;/utf-8>"
+                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:Clang>>:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
 
 foreach(FLAG fuzzer;
              address;
@@ -78,8 +79,9 @@ if(EXISTS "${CMAKE_BINARY_DIR}/compile_commands.json")
 	               "${CMAKE_SOURCE_DIR}/compile_commands.json")
 endif()
 
-target_compile_options(CLANGD_FIX PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zs> # for MSVC
-                                          $<$<CXX_COMPILER_ID:GNU,Clang>:-fsyntax-only>)
+target_compile_options(CLANGD_FIX PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fsyntax-only>
+                                          $<$<CXX_COMPILER_ID:MSVC>:/Zs> # MSVC
+                                          $<$<CXX_COMPILER_ID:Clang>:-fsyntax-only>)
 
 function(x69_init_feat PKG)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${PKG})
@@ -121,8 +123,9 @@ function(x69_init_test PKG)
 	add_executable(test_${PKG} "${DIR}/test.cpp")
 	target_link_libraries(test_${PKG} PRIVATE ${PKG})
 
-	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp> # for MSVC
-	                                           $<$<CXX_COMPILER_ID:GNU,Clang>:-include x69/${PKG}.hpp>)
+	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:GNU>:-include x69/${PKG}.hpp>
+	                                           $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp> # MSVC
+	                                           $<$<CXX_COMPILER_ID:Clang>:-include x69/${PKG}.hpp>)
 
 	set_target_properties(test_${PKG} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                             VS_GLOBAL_EnableClangTidyCodeAnalysis true
