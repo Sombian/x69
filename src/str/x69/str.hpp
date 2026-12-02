@@ -1104,13 +1104,13 @@ namespace x69
 			unitˀ* /*&*/ dest {out._head()};
 			unitˀ* const head {out._head()};
 
-			while (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)))
+			while (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) && (buff = std::byteswap(buff)))
 			{
 				dedupe:
-				if ((buff = std::byteswap(buff)) == '\r'
+				if (buff == '\r'
 				    &&
-				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) ?  buff != '\n'
-				                                                             : *dest != '\n')
+				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) && (buff = std::byteswap(buff)) ?  buff != '\n'
+				                                                                                            : *dest != '\n')
 				)
 				{
 					*(dest++) = '\n';
@@ -1152,7 +1152,7 @@ namespace x69
 
 					/* 📚 endian insensitive */ nrml_crlf_same(ifs, out);
 
-					return {out};
+					return out;
 				}
 				case UTF8_BOM:
 				{
@@ -1162,7 +1162,7 @@ namespace x69
 
 					/* 📚 endian insensitive */ nrml_crlf_same(ifs, out);
 
-					return {out};
+					return out;
 				}
 				case UTF16_LE:
 				{
@@ -1173,7 +1173,7 @@ namespace x69
 					if constexpr (std::endian::native == std::endian::little) nrml_crlf_same(ifs, out);
 					                                                     else nrml_crlf_diff(ifs, out);
 
-					return {out};
+					return out;
 				}
 				case UTF16_BE:
 				{
@@ -1184,7 +1184,7 @@ namespace x69
 					if constexpr (std::endian::native == std::endian::big) nrml_crlf_same(ifs, out);
 					                                                  else nrml_crlf_diff(ifs, out);
 
-					return {out};
+					return out;
 				}
 				case UTF32_LE:
 				{
@@ -1195,7 +1195,7 @@ namespace x69
 					if constexpr (std::endian::native == std::endian::little) nrml_crlf_same(ifs, out);
 					                                                     else nrml_crlf_diff(ifs, out);
 
-					return {out};
+					return out;
 				}
 				case UTF32_BE:
 				{
@@ -1206,7 +1206,7 @@ namespace x69
 					if constexpr (std::endian::native == std::endian::big) nrml_crlf_same(ifs, out);
 					                                                  else nrml_crlf_diff(ifs, out);
 
-					return {out};
+					return out;
 				}
 			}
 		}

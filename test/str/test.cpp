@@ -247,7 +247,7 @@ TEST_CASE("poison")
 {
 	const auto fn = [](auto&& inˀ)
 	{
-		unsigned char raw[sizeof(x69::str8)];
+		unsigned char raw [sizeof(x69::str8)];
 
 		x69::str8 str {inˀ};
 		x69::str8 tmp {inˀ};
@@ -267,9 +267,9 @@ TEST_CASE("poison")
 
 		auto* move {std::construct_at(
 		reinterpret_cast<x69::str8*>(raw),
-		static_cast<x69::str8&>(str))};
+		static_cast<x69::str8&&>(str))};
 
-		CHECK(str == *move);
+		CHECK(tmp == *move);
 		std::destroy_at(move);
 	};
 
@@ -308,6 +308,16 @@ TEST_CASE("fileof")
 
 	CHECK(std::get<x69::str8>(fn("\r\n\r\n")) == u8"\n\n");
 	CHECK(std::get<x69::str8>(fn("a\r\r\nb")) == u8"a\n\nb");
+
+	const auto utf16le {std::get<x69::str16>(*x69::fileof("./test/str/utf16le.txt"))};
+	const auto utf16be {std::get<x69::str16>(*x69::fileof("./test/str/utf16be.txt"))};
+
+	CAPTURE(utf16le.size());
+	CAPTURE(utf16be.size());
+
+	CHECK(std::get<x69::str16>(*x69::fileof("./test/str/utf16le.txt"))
+	      ==
+	      std::get<x69::str16>(*x69::fileof("./test/str/utf16be.txt")));
 }
 
 #endif //CLOSE_CONFIG_IMPLEMENT_WITH_MAIN

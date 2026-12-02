@@ -339,20 +339,18 @@ template <typename _, typename F> template <char S> constexpr auto x69::API::cst
 
 template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] usize rhs) noexcept -> handle<'L'>
 {
-	if (rhs == 0) [[unlikely]]
-	{
-		return {beg}; // O(1)
-	}
-
-	const unit* ptr {nullptr};
-
-	usize hit {SIZE_MAX};
-	usize NTH {SIZE_MAX};
-
+	if (rhs == usize {0}) [[unlikely]] { return {  beg  }; }
+	if (beg == /*&*/ end) [[unlikely]] { return {nullptr}; }
+	
 	const auto fmt {_ranksᴸ()};
-
+	
 	const auto MRU {fmt[N - N]};
 	const auto LRU {fmt[N - 1]};
+
+	const unit* ptr {nullptr};
+	
+	usize hit {SIZE_MAX};
+	usize NTH {SIZE_MAX};
 
 	if (logsᴸ[MRU].key != 0)
 	{
@@ -436,21 +434,23 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 			for (usize i {0}; i < h2r; ++i)
 			{
-				if (ptr == end) [[unlikely]]
+				ptr += // LTR
+				F::next(ptr);
+
+				if (ptr == end)
 				{
 					logsᴸ[LRU] = logᴸ
 					{
-						.key = static_cast<usize>(rhs),
-						.off = static_cast<usize>( 0 ),
+						.key = i,
+						.off = 0,
 					};
 					// write := {ROW}
 					mapᴸ |= ROWᴺ[LRU];
 					// clear := {COL}
-					mapᴿ &= COLᴺ[LRU];
+					mapᴸ &= COLᴺ[LRU];
 
 					return {nullptr};
 				}
-				ptr += F::next(ptr);
 			}
 		}
 	}
@@ -465,12 +465,15 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 		for (usize i {0}; i < rhs; ++i)
 		{
-			if (ptr == end) [[unlikely]]
+			ptr += // LTR
+			F::next(ptr);
+
+			if (ptr == end)
 			{
 				logsᴸ[LRU] = logᴸ
 				{
-					.key = static_cast<usize>(rhs),
-					.off = static_cast<usize>( 0 ),
+					.key = i,
+					.off = 0,
 				};
 				// write := {ROW}
 				mapᴸ |= ROWᴺ[LRU];
@@ -479,7 +482,6 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 				return {nullptr};
 			}
-			ptr += F::next(ptr);
 		}
 	}
 
@@ -508,20 +510,18 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::window<N>::operator[]([[maybe_unused]] clamp rhs) noexcept -> handle<'R'>
 {
-	if (rhs == 0) [[unlikely]]
-	{
-		return {end}; // O(1)
-	}
-
-	const unit* ptr {nullptr};
-
-	usize       hit {SIZE_MAX};
-	usize       NTH {SIZE_MAX};
-
-	const auto fmt {_ranksᴿ()};
-
+	if (rhs == clamp {0}) [[unlikely]] { return {  end  }; }
+	if (beg == /*&*/ end) [[unlikely]] { return {nullptr}; }
+	
+	const auto fmt {_ranksᴸ()};
+	
 	const auto MRU {fmt[N - N]};
 	const auto LRU {fmt[N - 1]};
+
+	const unit* ptr {nullptr};
+	
+	usize hit {SIZE_MAX};
+	usize NTH {SIZE_MAX};
 
 	if (logsᴿ[MRU].key != 0)
 	{
@@ -605,12 +605,15 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 			for (usize i {0}; i < r2h; ++i)
 			{
-				if (ptr == beg) [[unlikely]]
+				ptr += // LTR
+				F::back(ptr);
+
+				if (ptr == beg)
 				{
 					logsᴿ[LRU] = logᴿ
 					{
-						.key = static_cast<usize>(rhs),
-						.off = static_cast<usize>( 0 ),
+						.key = i,
+						.off = 0,
 					};
 					// write := {ROW}
 					mapᴿ |= ROWᴺ[LRU];
@@ -619,7 +622,6 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 					return {nullptr};
 				}
-				ptr += F::back(ptr);
 			}
 		}
 	}
@@ -634,12 +636,15 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 		for (usize i {0}; i < rhs; ++i)
 		{
-			if (ptr == beg) [[unlikely]]
+			ptr += // LTR
+			F::back(ptr);
+
+			if (ptr == beg)
 			{
 				logsᴿ[LRU] = logᴿ
 				{
-					.key = static_cast<usize>(rhs),
-					.off = static_cast<usize>( 0 ),
+					.key = i,
+					.off = 0,
 				};
 				// write := {ROW}
 				mapᴿ |= ROWᴺ[LRU];
@@ -648,7 +653,6 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 
 				return {nullptr};
 			}
-			ptr += F::back(ptr);
 		}
 	}
 
@@ -1362,15 +1366,14 @@ template <typename Fᵒᵘᵗ,
 		   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 		// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-		unit* last {dest + (tail - head)};
+		const auto N {detail::ΔCU<Fᵒᵘᵗ>(head, tail)};
 
-		/**/ if (dest == head)
-		{
-			const auto N {tail - head};
+		// assert(head <= tail);
 
-			return N; // delta {0...N}
-		}
-		else if (dest < head)
+		if (head >= tail) [[unlikely]] { return 0; }
+		if (dest == head) [[unlikely]] { return N; }
+
+		/**/ if (dest < head)
 		{
 			//           head         tail
 			//           ↓            ↓
@@ -1382,13 +1385,10 @@ template <typename Fᵒᵘᵗ,
 			//     ↑            ↑
 			//     dest         last
 
-			const auto N {tail - head};
-
 			for (usize i {0}; i < N; ++i)
 			{
 				*(dest+i+0) = *(head+i+0);
 			}
-			return N; // delta {0...N}
 		}
 		else if (dest > head)
 		{
@@ -1402,14 +1402,14 @@ template <typename Fᵒᵘᵗ,
 			//           ↑            ↑
 			//           dest         last
 
-			const auto N {tail - head};
+			unit* last {dest + N};
 
 			for (usize i {0}; i < N; ++i)
 			{
 				*(last-i-1) = *(tail-i-1);
 			}
-			return N; // delta {0...N}
 		}
+		return N; // ΔCU<Fᵒᵘᵗ>(head, tail)
 	}
 	if constexpr (!std::is_same_v<Fᵒᵘᵗ, Fˢʳᶜ>)
 	{
@@ -1459,15 +1459,16 @@ template <typename Fˡʰˢ,
 		const unit* lhs {lhs0};
 		const unit* rhs {rhs0};
 
-		for (; lhs < lhsN && rhs < rhsN; lhs += 1,
-		                                 rhs += 1)
+		while (rhs < rhsN)
 		{
 			if (*lhs != *rhs)
 			{
 				return false;
 			}
+			++lhs;
+			++rhs;
 		}
-		return lhs == lhsN && rhs == rhsN;
+		return true;
 	}
 	if constexpr (!std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
 	{
@@ -1531,15 +1532,16 @@ template <typename Fˡʰˢ,
 		const unit* lhs {lhs0};
 		const unit* rhs {rhs0};
 
-		for (; lhs < lhsN && rhs < rhsN; lhs += 1,
-		                                 rhs += 1)
+		while (rhs < rhsN)
 		{
 			if (*lhs != *rhs)
 			{
 				return false;
 			}
+			++lhs;
+			++rhs;
 		}
-		return rhs == rhsN;
+		return true; // lhsL >= rhsL
 	}
 	if constexpr (!std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
 	{
@@ -1607,15 +1609,17 @@ template <typename Fˡʰˢ,
 		const unit* lhs {lhsN};
 		const unit* rhs {rhsN};
 
-		for (; lhs0 <= lhs && rhs0 <= rhs; lhs -= 1,
-		                                   rhs -= 1)
+		while (rhs0 < rhs)
 		{
+			--lhs;
+			--rhs;
+
 			if (*lhs != *rhs)
 			{
 				return false;
 			}
 		}
-		return rhs < rhs0;
+		return true; // lhsL >= rhsL
 	}
 	if constexpr (!std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
 	{
@@ -1636,8 +1640,8 @@ template <typename Fˡʰˢ,
 		typename Fˡʰˢ::stride dirˡ;
 		typename Fʳʰˢ::stride dirʳ;
 
-		for (; lhs0 <= lhs && rhs0 <= rhs; lhs += dirˡ,
-		                                   rhs += dirʳ)
+		for (; lhs0 < lhs && rhs0 < rhs; lhs += dirˡ,
+		                                 rhs += dirʳ)
 		{
 			/*&*/ dirˡ = Fˡʰˢ::back(lhs);
 			Fˡʰˢ::decode(lhs, lhsV, dirˡ);
@@ -1650,7 +1654,7 @@ template <typename Fˡʰˢ,
 				return false;
 			}
 		}
-		return rhs < rhs0;
+		return rhs == rhs0;
 	}
 }
 
@@ -1896,9 +1900,6 @@ noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code
 		typedef typename Fˡʰˢ::codeᵘᵗ unitˡ;
 		typedef typename Fʳʰˢ::codeᵘᵗ unitʳ;
 
-		const auto lhsL {lhsN - lhs0};
-		const auto rhsL {rhsN - rhs0};
-
 		if (lhs0 == lhsN) // LHS is empty
 		{
 			return; // skip
@@ -1954,12 +1955,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
+	if (head == tail) [[unlikely]] { return nullptr; }
+
 	const unit* dest {head};
 
 	for (usize i {0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
+	                                  if (dest == tail) { return nullptr; } // LTR; half-open ptr (˶ˆᗜˆ˵)
 
-	assert(head <= dest);
-	assert(dest <= tail);
+	assert(dest < tail);
 
 	return dest;
 }
@@ -1969,12 +1972,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	/*&*/ unit* dest {head};
+	if (head == tail) [[unlikely]] { return nullptr; }
+
+	const unit* dest {head};
 
 	for (usize i {0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
+	                                  if (dest == tail) { return nullptr; } // LTR; half-open ptr (˶ˆᗜˆ˵)
 
-	assert(head <= dest);
-	assert(dest <= tail);
+	assert(dest < tail);
 
 	return dest;
 }
@@ -1984,12 +1989,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
+	if (head == tail) [[unlikely]] { return nullptr; }
+
 	const unit* dest {tail};
 
 	// for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	//                                   if (dest == head) { return nullptr; } // RTL; closed-interval ptr
 
-	assert(head <= dest);
-	assert(dest <= tail);
+	assert(head < dest);
 
 	return dest;
 }
@@ -1999,12 +2006,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
+	if (head == tail) [[unlikely]] { return nullptr; }
+
 	/*&*/ unit* dest {tail};
 
 	// for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	//                                   if (dest == head) { return nullptr; } // RTL; closed-interval ptr
 
-	assert(head <= dest);
-	assert(dest <= tail);
+	assert(head < dest);
 
 	return dest;
 }
@@ -2014,12 +2023,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
+	if (head == tail) [[unlikely]] { return nullptr; }
+
 	const unit* dest {tail};
 
 	for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ptr
 
-	assert(head <= dest);
-	assert(dest <= tail);
+	assert(head < dest);
 
 	return dest;
 }
@@ -2029,12 +2040,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
+	if (head == tail) [[unlikely]] { return nullptr; }
+
 	/*&*/ unit* dest {tail};
 
 	for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
+	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ptr
 
-	assert(head <= dest);
-	assert(dest <= tail);
+	assert(head < dest);
 
 	return dest;
 }

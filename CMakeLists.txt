@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.24)
 
 include(CheckSourceRuns)
 
@@ -36,7 +36,7 @@ add_compile_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU>>:-g;-fjmc;-Wall;
 foreach(FLAG fuzzer;
              address;
              undefined)
-	# ^^^^
+	# ^^^
 	if(MSVC)
 		set(argv "/fsanitize=${FLAG}")
 	else()
@@ -46,7 +46,6 @@ foreach(FLAG fuzzer;
 	set(CMAKE_REQUIRED_FLAGS "${argv}")
 
 	check_source_runs(CXX [[
-	// enable ASan
 	int main(void)
 	{
 		return 0;
@@ -121,16 +120,17 @@ function(x69_init_test PKG)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/test/${PKG})
 
 	add_executable(test_${PKG} "${DIR}/test.cpp")
-	target_link_libraries(test_${PKG} PRIVATE ${PKG})
 
-	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:GNU>:-include x69/${PKG}.hpp>
-	                                           $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp> # MSVC
-	                                           $<$<CXX_COMPILER_ID:Clang>:-include x69/${PKG}.hpp>)
+	target_link_libraries(test_${PKG} PRIVATE ${PKG})
 
 	set_target_properties(test_${PKG} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                             VS_GLOBAL_EnableClangTidyCodeAnalysis true
 	                                  # uniform dev environment
 	                                  DEBUGGER_WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:GNU>:-include x69/${PKG}.hpp>
+	                                           $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp> # MSVC
+	                                           $<$<CXX_COMPILER_ID:Clang>:-include x69/${PKG}.hpp>)
 
 	if(MSVC)
 		get_filename_component(_ "${CMAKE_CXX_COMPILER}" DIRECTORY)
