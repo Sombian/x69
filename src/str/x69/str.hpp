@@ -150,9 +150,9 @@ namespace x69
 			constexpr auto rend() const noexcept -> cursor<'R'>;
 
 			// 𝑓 → MRU impl, suitable for look-{before/ahead}.
-			template <usize N = 3>
+			template <long N = 3>
 			constexpr auto it() const noexcept -> std::tuple<window<N>, usize>;
-			template <usize N = 3>
+			template <long N = 3>
 			constexpr auto it() /*&*/ noexcept -> std::tuple<window<N>, usize>;
 
 			constexpr auto operator[](usize rhs) const noexcept -> handle<'L'>;
@@ -814,16 +814,15 @@ namespace x69
 		constexpr auto operator[](clamp rhs) const noexcept -> handleᶠⁱⁿ<'R'>;
 		constexpr auto operator[](clamp rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>;
 
-		template <usize N = 3>
+		template <long N = 3>
 		constexpr auto it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>;
-		template <usize N = 3>
+		template <long N = 3>
 		constexpr auto it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>;
 
-		constexpr auto operator=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; };
-		constexpr auto operator=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; };
-
-		constexpr auto operator+=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; };
-		constexpr auto operator+=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; };
+		   constexpr auto operator=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; };
+		// constexpr auto operator=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; };
+		   constexpr auto operator+=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; };
+		// constexpr auto operator+=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; };
 
 	private:
 

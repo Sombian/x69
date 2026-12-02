@@ -137,12 +137,12 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::rend() co
 	return {_head()};
 }
 
-template <typename _, typename F> template <x69::usize N> constexpr auto x69::API::cstr<_, F>::it() const noexcept -> std::tuple<window<N>, usize>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::it() const noexcept -> std::tuple<window<N>, usize>
 {
 	return {{_head(), _tail()}, 0};
 }
 
-template <typename _, typename F> template <x69::usize N> constexpr auto x69::API::cstr<_, F>::it() /*&*/ noexcept -> std::tuple<window<N>, usize>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::it() /*&*/ noexcept -> std::tuple<window<N>, usize>
 {
 	return {{_head(), _tail()}, 0};
 }

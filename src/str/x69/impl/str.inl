@@ -12,9 +12,9 @@ template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str(auto&& ini
 }
 
 template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str::str() noexcept
-#ifndef NDEBUG // (for debug builds)
-: small {    } // (                )
-#endif         // (                )
+#ifndef NDEBUG
+: small {0}
+#endif//NDEBUG
 {
 	if constexpr (std::endian::native != std::endian::little)
 	{
@@ -111,12 +111,12 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[
 	return {super::operator[](rhs), this};
 }
 
-template <typename F, typeᵃʳᵍˢ A> template <x69::usize N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>
 {
 	return super::template it<N>();
 }
 
-template <typename F, typeᵃʳᵍˢ A> template <x69::usize N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>
 {
 	return {{{_head(), _tail()}, this}, 0};
 }
@@ -165,14 +165,6 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=
 	return *this;
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; }
-{
-	// delegate to lvalue ver. oper
-	static_cast<str&>(*this) = rhs;
-
-	return *this;
-}
-
 template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator+=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; }
 {
 	[this]<typename Fˀ>(txt<Fˀ> inˀ)
@@ -217,14 +209,6 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator+
 		}
 	}
 	(txt {rhs});
-
-	return *this;
-}
-
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator+=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; }
-{
-	// delegate to lvalue ver. oper
-	static_cast<str&>(*this) += rhs;
 
 	return *this;
 }

@@ -2,16 +2,7 @@
 	"configurations":
 	[
 		{
-			"name": "cppvsdbg",
-			// c++
-			"type": "cppvsdbg",
-			"request": "launch",
-			// cmake
-			"cwd": "${workspaceFolder}",
-			"program": "${command:cmake.launchTargetPath}",
-		},
-		{
-			"name": "(GDB) cppdbg",
+			"name": "GDB",
 			// c++
 			"type": "cppdbg",
 			"MIMode": "gdb",
@@ -21,10 +12,18 @@
 			"program": "${command:cmake.launchTargetPath}",
 		},
 		{
-			"name": "(LLDB) cppdbg",
+			"name": "LLDB",
 			// c++
-			"type": "cppdbg",
-			"MIMode": "lldb",
+			"type": "lldb-dap",
+			"request": "launch",
+			// cmake
+			"cwd": "${workspaceFolder}",
+			"program": "${command:cmake.launchTargetPath}",
+		},
+			{
+			"name": "cppvsdbg",
+			// c++
+			"type": "cppvsdbg",
 			"request": "launch",
 			// cmake
 			"cwd": "${workspaceFolder}",

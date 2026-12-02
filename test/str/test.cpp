@@ -294,10 +294,11 @@ TEST_CASE("fileof")
 {
 	const auto fn = [](std::string_view data)
 	{
-		std::ofstream {"./test/str/tmp", std::ios::binary}.write
+		std::ofstream {"./test/str/test.tmp", std::ios::binary}
+		.write
 		(data.data(), static_cast<std::streamsize>(data.size()));
 
-		return x69::fileof("./test/str/tmp").value(); // temporal
+		return *x69::fileof("./test/str/test.tmp"); // temporal
 	};
 
 	CHECK(std::get<x69::str8>(fn("a\r")) == u8"a\n");
