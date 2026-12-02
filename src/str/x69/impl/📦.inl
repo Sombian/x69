@@ -341,14 +341,14 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 {
 	if (rhs == usize {0}) [[unlikely]] { return {  beg  }; }
 	if (beg == /*&*/ end) [[unlikely]] { return {nullptr}; }
-	
+
 	const auto fmt {_ranksᴸ()};
-	
+
 	const auto MRU {fmt[N - N]};
 	const auto LRU {fmt[N - 1]};
 
 	const unit* ptr {nullptr};
-	
+
 	usize hit {SIZE_MAX};
 	usize NTH {SIZE_MAX};
 
@@ -512,14 +512,14 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 {
 	if (rhs == clamp {0}) [[unlikely]] { return {  end  }; }
 	if (beg == /*&*/ end) [[unlikely]] { return {nullptr}; }
-	
+
 	const auto fmt {_ranksᴸ()};
-	
+
 	const auto MRU {fmt[N - N]};
 	const auto LRU {fmt[N - 1]};
 
 	const unit* ptr {nullptr};
-	
+
 	usize hit {SIZE_MAX};
 	usize NTH {SIZE_MAX};
 

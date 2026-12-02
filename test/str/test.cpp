@@ -309,11 +309,6 @@ TEST_CASE("fileof")
 	CHECK(std::get<x69::str8>(fn("\r\n\r\n")) == u8"\n\n");
 	CHECK(std::get<x69::str8>(fn("a\r\r\nb")) == u8"a\n\nb");
 
-	const auto utf16le {std::get<x69::str16>(*x69::fileof("./test/str/utf16le.txt"))};
-	const auto utf16be {std::get<x69::str16>(*x69::fileof("./test/str/utf16be.txt"))};
-
-	CAPTURE(utf16le.size());
-	CAPTURE(utf16be.size());
 
 	CHECK(std::get<x69::str16>(*x69::fileof("./test/str/utf16le.txt"))
 	      ==

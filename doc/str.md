@@ -55,10 +55,10 @@ because of this, its advised to cache the result if you need frequent access.
 ```c++
 x69::str8 str {u8"마법소녀 마도카☆마기카"};
 
-const auto strlen {str.length()};
+const auto len {str.length()};
 
-if (0 < strlen) { /*...*/ }
-if (0 < strlen) { /*...*/ }
+if (0 < len) { /*...*/ }
+if (0 < len) { /*...*/ }
 ```
 
 ### ❌ O(N) * 2
@@ -109,7 +109,7 @@ const auto txt {str.substr(0, N - 67)};
 ```c++
 x69::str8 str {u8"마법소녀 마도카☆마기카"};
 
-const auto N {str.length()};
+const auto N {str.length() - 1};
 
 const auto txt {str.substr(0, N - 67)};
 ```
