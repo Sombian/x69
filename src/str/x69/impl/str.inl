@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 //───────────────────"
 #include "x69/str.hpp"
@@ -415,10 +415,7 @@ template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::st
 	{
 		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
 
-		if (ptr == nullptr)
-		{
-			return *this;
-		}
+		if (ptr == nullptr) [[unlikely]] { return *this; }
 
 		const auto dirᵖᵗʳ {F::next(ptr)};
 		const auto dirʳʰˢ {F::size(rhs)};
@@ -481,10 +478,7 @@ template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::st
 	{
 		auto*& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
 
-		if (ptr == nullptr)
-		{
-			return *this;
-		}
+		if (ptr == nullptr) [[unlikely]] { return *this; }
 
 		const auto dirᵖᵗʳ {F::back(ptr)};
 		const auto dirʳʰˢ {F::size(rhs)};

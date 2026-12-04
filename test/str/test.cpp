@@ -1,4 +1,4 @@
-extern "C" int system(const char* inˀ);
+﻿extern "C" int system(const char* inˀ);
 static int WindowsConsoleSubSystem {[]
 {
 	#ifdef _WIN32//__{UTF8}__);
@@ -73,8 +73,8 @@ TEST_CASE("range")
 	CHECK(str[2] == U'2');
 	CHECK(str[3] == U'3');
 
-	CHECK(str.substr(2, N - 5) == u8"234");
-	CHECK(str.substr(2, N - 5) ==  u"234");
+	CHECK(str.substr(2, N - 5) == u"234");
+	CHECK(str.substr(2, N - 5) == U"234");
 
 	CHECK(str.substr(0, N) == str);
 	CHECK(str.substr(0, 5) != str);
@@ -169,7 +169,6 @@ TEST_CASE("window")
 	{
 		sv[i] = U'💎'; // rvalue
 
-		REQUIRE(sv[i] == sv[i]);
 		REQUIRE(sv[i] == U'💎');
 	}
 }
@@ -181,6 +180,7 @@ TEST_CASE("cat grow")
 	for (int i {0}; i < 69'74'0; ++i)
 	{
 		str += U'?'; // '?' is 1 byte
+
 		REQUIRE(str.size() == i + 1);
 	}
 }
@@ -215,8 +215,7 @@ TEST_CASE("str_rtl")
 
 TEST_CASE("cat_ltr")
 {
-	auto cat {u8"미안하다이거보여주려고"_txt + u8"어그로"
-	                                       u8"끌었다"};
+	auto cat {u8"미안하다이거보여주려고"_txt + u8"???"};
 
 	std::u32string stl;
 
@@ -225,13 +224,12 @@ TEST_CASE("cat_ltr")
 		stl.push_back(static_cast<char32_t>(x));
 	}
 
-	CHECK(stl == U"미안하다이거보여주려고어그로끌었다");
+	CHECK(stl == U"미안하다이거보여주려고???"); // ㅈㅅㅋ
 }
 
 TEST_CASE("cat_rtl")
 {
-	auto cat {u8"미안하다이거보여주려고"_txt + u8"어그로"
-	                                       u8"끌었다"};
+	auto cat {u8"미안하다이거보여주려고"_txt + u8"???"};
 
 	std::u32string stl;
 
@@ -240,7 +238,7 @@ TEST_CASE("cat_rtl")
 		stl.push_back(static_cast<char32_t>(x));
 	}
 
-	CHECK(stl == U"다었끌로그어고려주여보거이다하안미");
+	CHECK(stl == U"???고려주여보거이다하안미"); // ㅈㅅㅋ
 }
 
 TEST_CASE("poison")
@@ -273,8 +271,20 @@ TEST_CASE("poison")
 		std::destroy_at(move);
 	};
 
-	fn(u8"I cook I suck I stfu");
-	fn(u8"기적도, 마법도- 있어..!");
+	fn(u8"⣇⣿⠘⣿⣿⣿⡿⡿⣟⣟⢟⢟⢝⠵⡝⣿⡿⢂⣼⣿⣷⣌⠩⡫⡻⣝⠹⢿⣿⣷"
+	   u8"⡆⣿⣆⠱⣝⡵⣝⢅⠙⣿⢕⢕⢕⢕⢝⣥⢒⠅⣿⣿⣿⡿⣳⣌⠪⡪⣡⢑⢝⣇"
+	   u8"⡆⣿⣿⣦⠹⣳⣳⣕⢅⠈⢗⢕⢕⢕⢕⢕⢈⢆⠟⠋⠉⠁⠉⠉⠁⠈⠼⢐⢕⢽"
+	   u8"⡗⢰⣶⣶⣦⣝⢝⢕⢕⠅⡆⢕⢕⢕⢕⢕⣴⠏⣠⡶⠛⡉⡉⡛⢶⣦⡀⠐⣕⢕"
+	   u8"⡝⡄⢻⢟⣿⣿⣷⣕⣕⣅⣿⣔⣕⣵⣵⣿⣿⢠⣿⢠⣮⡈⣌⠨⠅⠹⣷⡀⢱⢕"
+	   u8"⡝⡵⠟⠈⢀⣀⣀⡀⠉⢿⣿⣿⣿⣿⣿⣿⣿⣼⣿⢈⡋⠴⢿⡟⣡⡇⣿⡇⡀⢕"
+	   u8"⡝⠁⣠⣾⠟⡉⡉⡉⠻⣦⣻⣿⣿⣿⣿⣿⣿⣿⣿⣧⠸⣿⣦⣥⣿⡇⡿⣰⢗⢄"
+	   u8"⠁⢰⣿⡏⣴⣌⠈⣌⠡⠈⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣬⣉⣉⣁⣄⢖⢕⢕⢕"
+	   u8"⡀⢻⣿⡇⢙⠁⠴⢿⡟⣡⡆⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣵⣵⣿"
+	   u8"⡻⣄⣻⣿⣌⠘⢿⣷⣥⣿⠇⣿⣿⣿⣿⣿⣿⠛⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿"
+	   u8"⣷⢄⠻⣿⣟⠿⠦⠍⠉⣡⣾⣿⣿⣿⣿⣿⣿⢸⣿⣦⠙⣿⣿⣿⣿⣿⣿⣿⣿⠟"
+	   u8"⡕⡑⣑⣈⣻⢗⢟⢞⢝⣻⣿⣿⣿⣿⣿⣿⣿⠸⣿⠿⠃⣿⣿⣿⣿⣿⣿⡿⠁⣠"
+	   u8"⡝⡵⡈⢟⢕⢕⢕⢕⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣿⣿⣿⣿⣿⠿⠋⣀⣈⠙"
+	   u8"⡝⡵⡕⡀⠑⠳⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⢉⡠⡲⡫⡪⡪⡣");
 }
 
 TEST_CASE("UTF-16")
@@ -282,10 +292,10 @@ TEST_CASE("UTF-16")
 	// UTF-16 PLANE 2; {0x10000 | ?} instead of {0x10000 + ?}
 	x69::str str {u"\U00020000\U00020BB7\U0010FFFF\U0001D54F"};
 
-	CHECK(x69::str32 {str}[0] == U'\U00020000');
-	CHECK(x69::str32 {str}[1] == U'\U00020BB7');
-	CHECK(x69::str32 {str}[2] == U'\U0010FFFF');
-	CHECK(x69::str32 {str}[3] == U'\U0001D54F');
+	CHECK(str[0] == U'\U00020000');
+	CHECK(str[1] == U'\U00020BB7');
+	CHECK(str[2] == U'\U0010FFFF');
+	CHECK(str[3] == U'\U0001D54F');
 
 	CHECK(str == U"\U00020000\U00020BB7\U0010FFFF\U0001D54F");
 }

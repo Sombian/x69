@@ -1,4 +1,4 @@
-extern "C" int system(const char* inˀ);
+﻿extern "C" int system(const char* inˀ);
 static int WindowsConsoleSubSystem {[]
 {
 	#ifdef _WIN32//__{UTF8}__);

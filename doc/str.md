@@ -1,4 +1,4 @@
-### `str`
+﻿### `str`
 
 `str` is a struct that manages string content ownership.  
 it supports seamless conversion between any available encodings,  

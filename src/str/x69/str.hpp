@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 // ┌──────────────────────────────────────────────────────────────┐
 // │ special thanks to facebook's folly::FBString.                │
@@ -177,7 +177,7 @@ namespace x69
 				)
 				noexcept : ptr {_ptr} {}
 
-				constexpr operator codeᵖᵗ() const&& noexcept; // getter #1
+				constexpr operator codeᵖᵗ() const&& noexcept; // explicit '\0'
 
 				constexpr auto operator==(codeᵖᵗ rhs) const&& noexcept -> bool;
 				constexpr auto operator!=(codeᵖᵗ rhs) const&& noexcept -> bool;
@@ -1109,7 +1109,7 @@ namespace x69
 				if (buff == '\r'
 				    &&
 				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) && (buff = std::byteswap(buff)) ?  buff != '\n'
-				                                                                                            : *dest != '\n')
+				                                                                                             : *dest != '\n')
 				)
 				{
 					*(dest++) = '\n';

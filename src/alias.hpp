@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <cassert>
 #include <cstdint>
@@ -247,10 +247,10 @@ namespace x69
 	{
 		NEW_TYPE(clamp, usize);
 
-		inline constexpr auto operator-([[maybe_unused]] magic lhs,
-		                                [[maybe_unused]] usize rhs) noexcept -> clamp { return clamp {rhs}; }
+		constexpr auto operator-([[maybe_unused]] magic lhs,
+		                         [[maybe_unused]] usize rhs) noexcept -> clamp { return clamp {rhs}; }
 
-		inline constexpr auto operator-([[maybe_unused]] clamp lhs,
-		                                [[maybe_unused]] usize rhs) noexcept -> clamp { return {lhs + rhs}; }
+		constexpr auto operator-([[maybe_unused]] clamp lhs,
+		                         [[maybe_unused]] usize rhs) noexcept -> clamp { return {lhs + rhs}; }
 	}
 }

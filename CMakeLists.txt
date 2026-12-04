@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+﻿cmake_minimum_required(VERSION 3.24)
 
 include(CheckSourceRuns)
 
@@ -7,15 +7,11 @@ set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
 
 project(x69 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_COLOR_MAKEFILE ON)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
-
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
@@ -29,14 +25,19 @@ set(CMAKE_C_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
 set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_OBJECTS OFF)
 set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
 
-add_compile_options("$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:GNU>>:-g;-fjmc;-Wall;-Wextra;-Wpedantic>"
-                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:MSVC>>:/Zi;/JMC;/W4;/sdl;/GS;/RTC1;/utf-8>"
-                    "$<$<BUILD_INTERFACE:$<CXX_COMPILER_ID:Clang>>:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
+set(CXX_MSVC "$<CXX_COMPILER_ID:MSVC>") # microslop <3
+set(CXX_UNIX "$<CXX_COMPILER_ID:GNU,Clang,AppleClang>")
+
+add_compile_options("$<${CXX_MSVC}:/Zi;/W4;/sdl;/FS;/MP;/JMC;/RTC1>"
+                    "$<${CXX_UNIX}:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
+
+file(GLOB GIT_MOD FOLLOW_SYMLINKS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/pkg/*")
+file(GLOB x69_MOD FOLLOW_SYMLINKS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*")
 
 foreach(FLAG fuzzer;
              address;
              undefined)
-	# ^^^
+	# ^^^^
 	if(MSVC)
 		set(argv "/fsanitize=${FLAG}")
 	else()
@@ -57,14 +58,11 @@ foreach(FLAG fuzzer;
 		add_link_options("${argv}")
 		add_compile_options("${argv}")
 
-		message(STATUS "/fsanitize=${FLAG}: ON")
+		message(STATUS "/fsanitize=${FLAG} ✔️")
 	else()
-		message(STATUS "/fsanitize=${FLAG}: OFF")
+		message(STATUS "/fsanitize=${FLAG} 💤")
 	endif()
 endforeach()
-
-file(GLOB GIT_MOD FOLLOW_SYMLINKS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/pkg/*")
-file(GLOB x69_MOD FOLLOW_SYMLINKS LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*")
 
 #----------#
 #  𝑓 -> ?  #
@@ -78,15 +76,14 @@ if(EXISTS "${CMAKE_BINARY_DIR}/compile_commands.json")
 	               "${CMAKE_SOURCE_DIR}/compile_commands.json")
 endif()
 
-target_compile_options(CLANGD_FIX PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fsyntax-only>
-                                          $<$<CXX_COMPILER_ID:MSVC>:/Zs> # MSVC
-                                          $<$<CXX_COMPILER_ID:Clang>:-fsyntax-only>)
+target_compile_options(CLANGD_FIX PRIVATE $<${CXX_MSVC}:/Zs> # ..? <3
+                                          $<${CXX_UNIX}:-fsyntax-only>)
 
 function(x69_init_feat PKG)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${PKG})
 
-	add_library(${PKG} INTERFACE) # package
-
+	add_library(${PKG} INTERFACE) # header-only library
+	target_compile_features(${PKG} INTERFACE cxx_std_23)
 	target_include_directories(${PKG} INTERFACE ${DIR})
 
 	file(GLOB_RECURSE SRC CONFIGURE_DEPENDS "${DIR}/*.hpp"
@@ -128,9 +125,8 @@ function(x69_init_test PKG)
 	                                  # uniform dev environment
 	                                  DEBUGGER_WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-	target_compile_options(test_${PKG} PRIVATE $<$<CXX_COMPILER_ID:GNU>:-include x69/${PKG}.hpp>
-	                                           $<$<CXX_COMPILER_ID:MSVC>:/FI x69/${PKG}.hpp> # MSVC
-	                                           $<$<CXX_COMPILER_ID:Clang>:-include x69/${PKG}.hpp>)
+	target_compile_options(test_${PKG} PRIVATE $<${CXX_MSVC}:/FI x69/${PKG}.hpp> # <3
+	                                           $<${CXX_UNIX}:-include x69/${PKG}.hpp>)
 
 	if(MSVC)
 		get_filename_component(_ "${CMAKE_CXX_COMPILER}" DIRECTORY)

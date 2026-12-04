@@ -1,4 +1,4 @@
-{
+﻿{
 	"configurePresets":
 	[
 		{ "name": "gcc", "generator": "Ninja", "binaryDir": "${sourceDir}/build/gcc", "cacheVariables":

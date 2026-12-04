@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 //───────────────────"
 #include "x69/str.hpp"
@@ -185,14 +185,11 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::operator!
 #pragma endregion cstr
 #pragma    region cstr::handle
 
-template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, F>::handle<S>::operator x69::codeᵖᵗ() const&& noexcept // # 1
+template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, F>::handle<S>::operator x69::codeᵖᵗ() const&& noexcept // explicit '\0'
 {
 	if constexpr (S == 'L')
 	{
-		if (ptr == nullptr)
-		{
-			return '\0';
-		}
+		if (ptr == nullptr) [[unlikely]] { return '\0'; }
 
 		codeᵖᵗ out;
 
@@ -203,10 +200,7 @@ template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, 
 	}
 	if constexpr (S == 'R')
 	{
-		if (ptr == nullptr)
-		{
-			return '\0';
-		}
+		if (ptr == nullptr) [[unlikely]] { return '\0'; }
 
 		codeᵖᵗ out;
 
@@ -219,13 +213,13 @@ template <typename _, typename F> template <char S> constexpr x69::API::cstr<_, 
 
 template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::handle<S>::operator==(codeᵖᵗ rhs) const&& noexcept -> bool
 {
-	return ptr != nullptr && // always false
+	return ptr != nullptr && // always! false
 	std::move(*this).operator codeᵖᵗ() == rhs;
 }
 
 template <typename _, typename F> template <char S> constexpr auto x69::API::cstr<_, F>::handle<S>::operator!=(codeᵖᵗ rhs) const&& noexcept -> bool
 {
-	return ptr != nullptr && // always false
+	return ptr != nullptr && // always! false
 	std::move(*this).operator codeᵖᵗ() != rhs;
 }
 
@@ -236,10 +230,7 @@ template <typename _, typename F> template <char S> constexpr auto x69::API::cst
 {
 	if constexpr (S == 'L')
 	{
-		if (ptr == nullptr)
-		{
-			return '\0';
-		}
+		if (ptr == nullptr) [[unlikely]] { return '\0'; }
 
 		codeᵖᵗ out;
 
@@ -250,10 +241,7 @@ template <typename _, typename F> template <char S> constexpr auto x69::API::cst
 	}
 	if constexpr (S == 'R')
 	{
-		if (ptr == nullptr)
-		{
-			return '\0';
-		}
+		if (ptr == nullptr) [[unlikely]] { return '\0'; }
 
 		codeᵖᵗ out;
 
@@ -1955,12 +1943,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	if (head == tail) [[unlikely]] { return nullptr; }
-
 	const unit* dest {head};
 
+	                                  if (head == tail) { return nullptr; } // LTR; half-open ◝(ᵔᗜᵔ)◜
 	for (usize i {0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	                                  if (dest == tail) { return nullptr; } // LTR; half-open ptr (˶ˆᗜˆ˵)
+	                                  if (dest == tail) { return nullptr; } // LTR; half-open ◝(ᵔᗜᵔ)◜
 
 	assert(dest < tail);
 
@@ -1972,12 +1959,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	if (head == tail) [[unlikely]] { return nullptr; }
-
 	const unit* dest {head};
 
+	                                  if (dest == tail) { return nullptr; } // LTR; half-open ◝(ᵔᗜᵔ)◜
 	for (usize i {0}; i < off; ++i) { if (dest == tail) { return nullptr; } dest += Fᵒᵘᵗ::next(dest); }
-	                                  if (dest == tail) { return nullptr; } // LTR; half-open ptr (˶ˆᗜˆ˵)
+	                                  if (dest == tail) { return nullptr; } // LTR; half-open ◝(ᵔᗜᵔ)◜
 
 	assert(dest < tail);
 
@@ -1989,12 +1975,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	if (head == tail) [[unlikely]] { return nullptr; }
-
 	const unit* dest {tail};
 
+	                                     if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 	// for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
-	//                                   if (dest == head) { return nullptr; } // RTL; closed-interval ptr
+	//                                   if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 
 	assert(head < dest);
 
@@ -2006,12 +1991,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	if (head == tail) [[unlikely]] { return nullptr; }
-
 	/*&*/ unit* dest {tail};
 
+	                                     if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 	// for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
-	//                                   if (dest == head) { return nullptr; } // RTL; closed-interval ptr
+	//                                   if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 
 	assert(head < dest);
 
@@ -2023,12 +2007,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	if (head == tail) [[unlikely]] { return nullptr; }
-
 	const unit* dest {tail};
 
+	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 	for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
-	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ptr
+	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 
 	assert(head < dest);
 
@@ -2040,12 +2023,11 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
-	if (head == tail) [[unlikely]] { return nullptr; }
-
 	/*&*/ unit* dest {tail};
 
+	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 	for (usize i {0}; i < off; ++i) { if (dest == head) { return nullptr; } dest += Fᵒᵘᵗ::back(dest); }
-	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ptr
+	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
 
 	assert(head < dest);
 
