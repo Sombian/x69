@@ -8,5 +8,5 @@ end_of_line = lf
 indent_size = tab
 indent_style = tab
 
-[*.{cc,hh,ii}]
+[*.{c,cc,h,hh}]
 charset = utf-8-bom

@@ -1,32 +1,18 @@
-### `str`
-
-`str` is a struct that manages string content ownership.  
-it supports seamless conversion between any available encodings,  
-and its API accept strings in any supported encoding out of the box.  
-
-### `txt`
-
-`txt` is a lightweight struct that holds beg & end ptr to a string.  
-similar to that of `str`, its API performs transcoding, automatically.  
-
 ## tl;dr
 
-| class | owns? | null-term? | use-after-free? |
-|:-----:|:-----:|:----------:|:---------------:|
-| `str` | **T** |   always   |       safe      |
-| `txt` | **F** |   mostly   |      **UB**     |
+| class | owns? | cstr? | use-after-free? |
+|:-----:|:-----:|:-----:|:---------------:|
+| `str` | **T** | **T** |       safe      |
+| `txt` | **F** | **?** |       segf      |
 
 ## TIPs
-
-code point random accessing is **O(N)** for variable-width encodings.  
-therefore, using an iterator is highly recommended for linear traversal.  
 
 ### ✔️ O(N)
 
 ```c++
-x69::str8 str {u8"hello world"};
+x69::str str {u"hello world"};
 
-for (const auto code : str)
+for (auto code : str)
 {
     // do something...
 }
@@ -35,7 +21,7 @@ for (const auto code : str)
 ### ❌ O(N^2)
 
 ```c++
-x69::str8 str {u8"hello world"};
+x69::str str {u"hello world"};
 
 const auto len {str.length()};
 
@@ -47,13 +33,10 @@ for (int i {0}; i < len; ++i)
 
 ---
 
-likewise, each `.length()` call is **O(N)** for variable-width encodings.  
-because of this, its advised to cache the result if you need frequent access.  
-
 ### ✔️ O(N) * 1
 
 ```c++
-x69::str8 str {u8"마법소녀 마도카☆마기카"};
+x69::str str {u"hello world"};
 
 const auto len {str.length()};
 
@@ -64,69 +47,60 @@ if (0 < len) { /*...*/ }
 ### ❌ O(N) * 2
 
 ```c++
-x69::str8 str {u8"마법소녀 마도카☆마기카"};
+x69::str str {u"hello world"};
 
 if (0 < str.length()) { /*...*/ }
 if (0 < str.length()) { /*...*/ }
 ```
 
 ---
-
-whilst the API works seamlessly with different encodings out of the box,  
-its best to match the operand's encoding to that of lhs, for greater efficiency.  
 
 ### ✔️ std::memcpy
 
 ```c++
 // utf8 to utf8
-x69::str8 str {u8"마법소녀 마도카☆마기카"};
+x69::str8 str {u"hello world"};
 ```
 
 ### ❌ transcoding
 
 ```c++
-// utf16 to utf8
-x69::str8 str {u"마법소녀 마도카☆마기카"};
+// utf32 to utf8
+x69::str8 str {U"hello world"};
 ```
 
 ---
 
-if you need a substring anchored near the end of the string, consider using `magic::N`,  
-which acts as a sentinel value that enables backward traversal for that extra performance.  
-
 ### ✔️ walks backward
 
 ```c++
-x69::str8 str {u8"마법소녀 마도카☆마기카"};
+x69::str str {u"hello world"};
 
 using x69::magic::N;
 
-const auto txt {str.substr(0, N - 67)};
+auto txt {str.substr(0, N - 67)};
 ```
 
 ### ❌ walks forward
 
 ```c++
-x69::str8 str {u8"마법소녀 마도카☆마기카"};
+x69::str str {u"hello world"};
 
 const auto N {str.length() - 1};
 
-const auto txt {str.substr(0, N - 67)};
+auto txt {str.substr(0, N - 67)};
 ```
 
 ---
 
-all string concatenation operations are deferred until materialization („• ֊ •„).  
-*this includes, but not limited to* := `LHS + RHS`, `LHS == RHS`, `LHS != RHS`, etc.  
-
 ### ✔️ expr templ
 
 ```c++
-x69::str8 foo {u"fooᶠᵒᵒ"};
-x69::str8 bar {U"barᵇᵃʳ"};
+x69::str foo {u"foo"};
+x69::str bar {U"bar"};
 
-if (/* omit */(foo + bar) == U"fooᶠᵒᵒ"
-                             U"barᵇᵃʳ")
+if ((foo + bar) == U"foo"
+                   U"bar")
 {
     // do something...
 }
@@ -135,11 +109,11 @@ if (/* omit */(foo + bar) == U"fooᶠᵒᵒ"
 ### ❌ materialize
 
 ```c++
-x69::str8 foo {u"fooᶠᵒᵒ"};
-x69::str8 bar {U"barᵇᵃʳ"};
+x69::str foo {u"foo"};
+x69::str bar {U"bar"};
 
-if (x69::str8 {foo + bar} == U"fooᶠᵒᵒ"
-                             U"barᵇᵃʳ")
+if (x69::str8 {foo + bar} == U"foo"
+                             U"bar")
 {
     // do something...
 }
@@ -147,15 +121,13 @@ if (x69::str8 {foo + bar} == U"fooᶠᵒᵒ"
 
 ---
 
-in need of frequent look-before/ahead, consider using `.it<N>()`, where `N` specifies len of the most recently used cache.  
-(,; ⩌ ;,) self-healing has its limits. mutations perfomed outside the active proxy will result in **UB**, albeit sometimes it can be safe.  
 
 ### ✔️ safe mutation
 
 ```c++
-x69::str str {u8"마법소녀 마도카☆마기카 2026: Rising"};
+x69::str str {u"마법소녀 마도카☆마기카 2026: Rising"};
 
-for (auto [win, i] {str.it()}; win[i] != '\0'; ++i)
+for (auto [win, i] {str.it()}; win[i] != 0; ++i)
 {
     if (win[i] == U'☆') win[i] = U'♥'; // (˶ˆᗜˆ˵)
 }
@@ -164,9 +136,9 @@ for (auto [win, i] {str.it()}; win[i] != '\0'; ++i)
 ### ❌ unsafe mutation
 
 ```c++
-x69::str str {u8"마법소녀 마도카☆마기카 2026: Rising"};
+x69::str str {u"마법소녀 마도카☆마기카 2026: Rising"};
 
-for (auto [win, i] {str.it()}; win[i] != '\0'; ++i)
+for (auto [win, i] {str.it()}; win[i] != 0; ++i)
 {
     if (win[i] == U'☆') str[i] = U'♥'; // (╥ ᴗ ╥)
 }
