@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-//───────────────────"
-#include "x69/str.hpp"
-//───────────────────"
+//──────────────────"
+#include "x69/str.hh"
+//──────────────────"
 
 #pragma    region cstr
 
@@ -1505,7 +1505,7 @@ template <typename Fˡʰˢ,
 			return true;
 		}
 
-		if (lhs0 == rhs0 && lhsN == rhsN)
+		if (lhs0 == rhs0 && lhsN >= rhsN)
 		{
 			return true;
 		}
@@ -1582,7 +1582,7 @@ template <typename Fˡʰˢ,
 			return true;
 		}
 
-		if (lhs0 == rhs0 && lhsN == rhsN)
+		if (lhs0 == rhs0 && lhsN >= rhsN)
 		{
 			return true;
 		}
@@ -1729,6 +1729,11 @@ template <typename Fˡʰˢ,
 			out.emplace_back(last, lhsN);
 		}
 
+		if (out.size() == 0) [[unlikely]]
+		{
+			out.emplace_back(lhs0, lhsN);
+		}
+
 		return out;
 	}
 	if constexpr (!std::is_same_v<Fˡʰˢ, Fʳʰˢ>)
@@ -1760,6 +1765,11 @@ template <typename Fˡʰˢ,
 		if (last != lhs0 && last < lhsN)
 		{
 			out.emplace_back(last, lhsN);
+		}
+
+		if (out.size() == 0) [[unlikely]]
+		{
+			out.emplace_back(lhs0, lhsN);
 		}
 
 		return out;
@@ -1846,14 +1856,8 @@ noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code
 			return; // skip
 		}
 
-		if (lhsL < rhsL) // exccessive..?
+		if (lhsL < rhsL) // RHS is longer
 		{
-			return; // skip
-		}
-
-		if (lhs0 == rhs0) // intersects..?
-		{
-			fn(lhs0, lhsN);
 			return; // skip
 		}
 
@@ -1866,7 +1870,10 @@ noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code
 			for (lhs = ptr, rhs = rhs0; lhs < lhsN && rhs < rhsN; lhs += 1,
 			                                                      rhs += 1)
 			{
-				if (*lhs != *rhs) { break; }
+				if (*lhs != *rhs)
+				{
+					break; // exit
+				}
 			}
 
 			if (rhs != rhsN)
@@ -1919,7 +1926,10 @@ noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code
 				/*&*/ dirʳ = Fʳʰˢ::next(rhs);
 				Fʳʰˢ::decode(rhs, rhsV, dirʳ);
 
-				if (lhsO != rhsV) { break; }
+				if (lhsO != rhsV)
+				{
+					break; // exit
+				}
 			}
 
 			if (rhs != rhsN)

@@ -1,15 +1,13 @@
-﻿{
+{
 	"files.exclude":
 	{
 		".vs": true,
+		"out": true,
 		".git": true,
-		"build": true,
 		".cache": true,
 		// pkg(s)
 		"pkg/*/*/": true,
 		// IDE(s)
 		".zed/**": true,
-		// {COMPILE_COMMANDS}
-		"compile_commands.json": true,
 	},
 }

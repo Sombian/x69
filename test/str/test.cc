@@ -120,6 +120,25 @@ TEST_CASE("search")
 	CHECK(!str.contains(u8"foo baz"));
 }
 
+TEST_CASE("sanity")
+{
+	x69::str str {u8"abcabc"};
+
+	CHECK(str.split(u8"?").size() == 1);
+	CHECK(str.match(u8"?").size() == 0);
+
+	CHECK(str.split(str.substr(0, 3)) == std::vector<x69::txt8>
+	{
+		u8"",
+		u8"",
+	});
+	CHECK(str.match(str.substr(0, 3)) == std::vector<x69::txt8>
+	{
+		u8"abc",
+		u8"abc",
+	});
+}
+
 TEST_CASE("concat")
 {
 	x69::str8 foo {u8"foo"};

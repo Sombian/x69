@@ -1,1 +1,1 @@
-﻿MIT LICENSE ⓒ 2025 Sombian
+MIT LICENSE ⓒ 2025 Sombian

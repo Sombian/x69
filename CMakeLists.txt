@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.24)
 
 include(CheckSourceRuns)
 
@@ -46,21 +46,17 @@ foreach(FLAG fuzzer;
 
 	set(CMAKE_REQUIRED_FLAGS "${argv}")
 
-	check_source_runs(CXX [[
-	int main(void)
-	{
-		return 0;
-	}
-	]] ASAN_${FLAG}) # := 0/1
+	# test if compiler can compile & link a w/ AddressSanitizer
+	check_source_runs(CXX [[int main(){return;}]] ASAN_${FLAG})
 
 	if(ASAN_${FLAG})
-		# (global) enable ASan..?
 		add_link_options("${argv}")
 		add_compile_options("${argv}")
-
-		message(STATUS "/fsanitize=${FLAG} ✔️")
+		message(STATUS "${ESC}[1m/fsanitize=${FLAG}${ESC}[22m")
 	else()
-		message(STATUS "/fsanitize=${FLAG} 💤")
+		# add_link_options("${argv}")
+		# add_compile_options("${argv}")
+		message(STATUS "${ESC}[9m/fsanitize=${FLAG}${ESC}[29m")
 	endif()
 endforeach()
 
@@ -69,14 +65,11 @@ endforeach()
 #----------#
 
 add_library(CLANGD_FIX OBJECT EXCLUDE_FROM_ALL)
+# fix; CLANGD "compile_commands.json" discovery
+file(CREATE_LINK "${CMAKE_BINARY_DIR}/compile_commands.json"
+                 "${CMAKE_SOURCE_DIR}/compile_commands.json" SYMBOLIC)
 
-if(EXISTS "${CMAKE_BINARY_DIR}/compile_commands.json")
-	# fix; CLANGD compile_commands.json discovery
-	file(COPY_FILE "${CMAKE_BINARY_DIR}/compile_commands.json"
-	               "${CMAKE_SOURCE_DIR}/compile_commands.json")
-endif()
-
-target_compile_options(CLANGD_FIX PRIVATE $<${CXX_MSVC}:/Zs> # ..? <3
+target_compile_options(CLANGD_FIX PRIVATE $<${CXX_MSVC}:/Zs;/Bt+> # <3
                                           $<${CXX_UNIX}:-fsyntax-only>)
 
 function(x69_init_feat PKG)
@@ -86,12 +79,12 @@ function(x69_init_feat PKG)
 	target_compile_features(${PKG} INTERFACE cxx_std_23)
 	target_include_directories(${PKG} INTERFACE ${DIR})
 
-	file(GLOB_RECURSE SRC CONFIGURE_DEPENDS "${DIR}/*.hpp"
-	                                        "${DIR}/*.inl")
+	file(GLOB_RECURSE SRC CONFIGURE_DEPENDS "${DIR}/*.c" "${DIR}/*.cc"
+	                                        "${DIR}/*.h" "${DIR}/*.hh")
 
 	foreach(_ ${SRC})
 		set_source_files_properties(${_} PROPERTIES LANGUAGE CXX
-			# fix: CLANGD fs discovery
+			# fix: CLANGD discovery
 			COMPILE_OPTIONS "-I${DIR}" COMPILE_DEFINITIONS "POISON")
 
 		set_property(SOURCE ${_} APPEND PROPERTY COMPILE_OPTIONS
@@ -116,17 +109,17 @@ endfunction()
 function(x69_init_test PKG)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/test/${PKG})
 
-	add_executable(test_${PKG} "${DIR}/test.cpp")
+	add_executable(test_${PKG} "${DIR}/test.cc")
 
 	target_link_libraries(test_${PKG} PRIVATE ${PKG})
+
+	target_compile_options(test_${PKG} PRIVATE $<${CXX_MSVC}:/FI x69/${PKG}.hh> # <3
+	                                           $<${CXX_UNIX}:-include x69/${PKG}.hh>)
 
 	set_target_properties(test_${PKG} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                             VS_GLOBAL_EnableClangTidyCodeAnalysis true
 	                                  # uniform dev environment
 	                                  DEBUGGER_WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-
-	target_compile_options(test_${PKG} PRIVATE $<${CXX_MSVC}:/FI x69/${PKG}.hpp> # <3
-	                                           $<${CXX_UNIX}:-include x69/${PKG}.hpp>)
 
 	if(MSVC)
 		get_filename_component(_ "${CMAKE_CXX_COMPILER}" DIRECTORY)
@@ -226,7 +219,7 @@ set(DEBUG_TASK [=[
 			],
 			"command": "cmake",
 		},
-		"program": "./build/$PRESET/test_$TARGET.exe",
+		"program": "./out/$PRESET/test_$TARGET.exe",
 		"initCommands": ["command source .lldbinit"],
 	},
 ]=])

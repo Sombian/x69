@@ -1,15 +1,13 @@
-﻿{
+{
 	"file_scan_exclusions":
 	[
 		".vs",
+		"out",
 		".git",
 		".cache",
-		"./build",
 		// pkg(s)
-		"./pkg/*/*/",
+		"pkg/*/*/",
 		// IDE(s)
 		".vscode/**",
-		// {COMPILE_COMMANDS}
-		"compile_commands.json",
 	],
 }

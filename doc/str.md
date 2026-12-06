@@ -1,4 +1,4 @@
-﻿### `str`
+### `str`
 
 `str` is a struct that manages string content ownership.  
 it supports seamless conversion between any available encodings,  
@@ -147,7 +147,7 @@ if (x69::str8 {foo + bar} == U"fooᶠᵒᵒ"
 
 ---
 
-in need of frequent look-before/ahead, consider using `.it<N>()`, where `N` specifies len of the `most recently used` cache.  
+in need of frequent look-before/ahead, consider using `.it<N>()`, where `N` specifies len of the most recently used cache.  
 (,; ⩌ ;,) self-healing has its limits. mutations perfomed outside the active proxy will result in **UB**, albeit sometimes it can be safe.  
 
 ### ✔️ safe mutation

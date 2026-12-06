@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <type_traits>
 
-#include "../alias.hpp"
+#include "../alias.hh"
 
 // inline auto operator>>(std::istream& is, char32_t code) noexcept -> std::istream&;
    inline auto operator<<(std::ostream& os, char32_t code) noexcept -> std::ostream&;
@@ -1262,15 +1262,15 @@ namespace x69
 	#endif
 }
 
-#include "impl/📦.inl"
-
-#include "impl/str.inl"
-#include "impl/txt.inl"
-
-#include "impl/🧲/UTF8.inl"
-#include "impl/🧲/UTF16.inl"
-#include "impl/🧲/UTF32.inl"
-#include "impl/🧲/ASCII.inl"
+//──────────────────"
+#include "impl/📦.hh"
+//──────────────────"
+#include "impl/str.hh"
+#include "impl/txt.hh"
+#include "impl/🧲/UTF8.hh"
+#include "impl/🧲/UTF16.hh"
+#include "impl/🧲/UTF32.hh"
+#include "impl/🧲/ASCII.hh"
 
 inline auto operator<<(std::ostream& os, char32_t code) noexcept -> std::ostream&
 {

@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-//───────────────────"
-#include "x69/str.hpp"
-//───────────────────"
+//──────────────────"
+#include "x69/str.hh"
+//──────────────────"
 
 constexpr auto x69::UTF_16::size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride
 {
