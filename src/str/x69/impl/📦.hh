@@ -137,12 +137,18 @@ template <typename _, typename F> constexpr auto x69::API::cstr<_, F>::rend() co
 	return {_head()};
 }
 
-template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::it() const noexcept -> std::tuple<window<N>, usize>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::it() const noexcept -> std::tuple
+<
+	std::conditional_t<!F::is_variable && !F::is_stateful, const _&, window<N>>, usize // sometimes &self is sufficient
+>
 {
 	return {{_head(), _tail()}, 0};
 }
 
-template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::it() /*&*/ noexcept -> std::tuple<window<N>, usize>
+template <typename _, typename F> template <long N> constexpr auto x69::API::cstr<_, F>::it() /*&*/ noexcept -> std::tuple
+<
+	std::conditional_t<!F::is_variable && !F::is_stateful, /*&*/ _&, window<N>>, usize // sometimes &self is sufficient
+>
 {
 	return {{_head(), _tail()}, 0};
 }
@@ -697,8 +703,8 @@ template <typename _, typename F> template <long N> constexpr auto x69::API::cst
 #pragma endregion cstr::window
 #pragma    region cat
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename F,
-                                                                                                    typeᵃʳᵍˢ Aˀ> constexpr x69::API::concat<Tᴺ...>::operator x69::str<F, Aˀ>() const noexcept
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <typename F,
+                                                                                           typeᵃʳᵍˢ Aˀ> constexpr x69::API::concat<Tᴺ...>::operator x69::str<F, Aˀ>() const noexcept
 {
 	str<F, Aˀ> out;
 
@@ -735,7 +741,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return out;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::begin() const noexcept -> cursor<'L'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::begin() const noexcept -> cursor<'L'>
 {
 	needle<'L'> out {this, MINᴵ, nullptr,
 	                             nullptr,
@@ -751,7 +757,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::end() const noexcept -> cursor<'L'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::end() const noexcept -> cursor<'L'>
 {
 	needle<'L'> out {this, MAXᴵ, nullptr,
 	                             nullptr,
@@ -767,7 +773,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::rbegin() const noexcept -> cursor<'R'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::rbegin() const noexcept -> cursor<'R'>
 {
 	needle<'R'> out {this, MAXᴵ, nullptr,
 	                             nullptr,
@@ -783,7 +789,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::rend() const noexcept -> cursor<'R'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::rend() const noexcept -> cursor<'R'>
 {
 	needle<'R'> out {this, MINᴵ, nullptr,
 	                             nullptr,
@@ -799,7 +805,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](usize rhs) const noexcept -> handle<'L'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](usize rhs) const noexcept -> handle<'L'>
 {
 	needle<'L'> out {this, MINᴵ, nullptr,
 	                             nullptr,
@@ -820,7 +826,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](magic rhs) const noexcept -> handle<'R'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](magic rhs) const noexcept -> handle<'R'>
 {
 	needle<'R'> out {this, MAXᴵ, nullptr,
 	                             nullptr,
@@ -841,7 +847,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](clamp rhs) const noexcept -> handle<'R'>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator[](clamp rhs) const noexcept -> handle<'R'>
 {
 	needle<'R'> out {this, MAXᴵ, nullptr,
 	                             nullptr,
@@ -862,50 +868,50 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return {out};
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator==(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator==(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
 {
 	return std::ranges::equal(*this, txt {rhs});
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator==(const concat<Tᴹ...>& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator==(const concat<Tᴹ...>& rhs) const noexcept -> bool
 {
 	return std::ranges::equal(*this, rhs);
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator!=(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator!=(auto&& rhs) const noexcept -> bool requires requires { txt {rhs}; }
 {
 	return !std::ranges::equal(*this, txt {rhs});
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator!=(const concat<Tᴹ...>& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator!=(const concat<Tᴹ...>& rhs) const noexcept -> bool
 {
 	return !std::ranges::equal(*this, rhs);
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator+(auto&& rhs) const& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; }
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator+(auto&& rhs) const& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; }
 {
 	return std::make_from_tuple<concat<Tᴺ..., decltype(rhs)>>(std::tuple_cat(args, std::forward_as_tuple(rhs)));
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator+(const concat<Tᴹ...>& rhs) const& noexcept -> concat<Tᴺ..., Tᴹ...>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator+(const concat<Tᴹ...>& rhs) const& noexcept -> concat<Tᴺ..., Tᴹ...>
 {
 	return std::make_from_tuple<concat<Tᴺ..., Tᴹ...>>(std::tuple_cat(args, rhs.args));
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator+(auto&& rhs) const&& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; }
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::operator+(auto&& rhs) const&& noexcept -> concat<Tᴺ..., decltype(rhs)> requires requires { txt {rhs}; }
 {
 	return std::make_from_tuple<concat<Tᴺ..., decltype(rhs)>>(std::tuple_cat(args, std::forward_as_tuple(rhs)));
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator+(const concat<Tᴹ...>& rhs) const&& noexcept -> concat<Tᴺ..., Tᴹ...>
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <typename... Tᴹ> constexpr auto x69::API::concat<Tᴺ...>::operator+(const concat<Tᴹ...>& rhs) const&& noexcept -> concat<Tᴺ..., Tᴹ...>
 {
 	return std::make_from_tuple<concat<Tᴺ..., Tᴹ...>>(std::tuple_cat(args, rhs.args));
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::_atᴸᵀᴿ(const slot& i, auto&& fn) const // typeof(i) := ref enables LTR fall-through sort of mechanism
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::_atᴸᵀᴿ(const slot& i, auto&& fn) const // typeof(i) := ref enables LTR fall-through sort of mechanism
 // (optional) error-free (contract) interface
-noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
--> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...))
+-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...))
 {
 	constexpr const auto N {sizeof...(Tᴺ) * 0};
 
@@ -917,10 +923,10 @@ noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::
 	(std::make_index_sequence<sizeof...(Tᴺ)>{});
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::_atᴿᵀᴸ(const slot& i, auto&& fn) const // typeof(i) := ref enables RTL fall-through sort of mechanism
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) constexpr auto x69::API::concat<Tᴺ...>::_atᴿᵀᴸ(const slot& i, auto&& fn) const // typeof(i) := ref enables RTL fall-through sort of mechanism
 // (optional) error-free (contract) interface
-noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
--> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
+noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...))
+-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...))
 {
 	constexpr const auto N {sizeof...(Tᴺ) - 1};
 
@@ -935,7 +941,7 @@ noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::
 #pragma endregion cat
 #pragma    region cat::needle
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator*() const noexcept -> codeᵖᵗ
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator*() const noexcept -> codeᵖᵗ
 {
 	assert(ctx >= src->MINᴵ);
 	assert(ctx <= src->MAXᴵ);
@@ -976,7 +982,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	}
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator++(   ) noexcept -> needle&
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator++(   ) noexcept -> needle&
 {
 	if constexpr (S == 'L')
 	{
@@ -1046,7 +1052,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	}
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator--(   ) noexcept -> needle&
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator--(   ) noexcept -> needle&
 {
 	if constexpr (S == 'L')
 	{
@@ -1114,7 +1120,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	}
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator++(int) noexcept -> needle
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator++(int) noexcept -> needle
 {
 	const auto copy {*this};
 	              ++(*this);
@@ -1122,7 +1128,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return copy;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator--(int) noexcept -> needle
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator--(int) noexcept -> needle
 {
 	const auto copy {*this};
 	              --(*this);
@@ -1130,7 +1136,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return copy;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator==(const needle& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator==(const needle& rhs) const noexcept -> bool
 {
 	return src == rhs.src
 	       &&
@@ -1139,7 +1145,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	       ptr == rhs.ptr;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator!=(const needle& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::operator!=(const needle& rhs) const noexcept -> bool
 {
 	return src != rhs.src
 	       ||
@@ -1148,7 +1154,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	       ptr != rhs.ptr;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_HOᴼ(txt<F> inˀ) noexcept -> void
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_HOᴼ(txt<F> inˀ) noexcept -> void
 {
 	if constexpr (S == 'L')
 	{
@@ -1162,7 +1168,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	}
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_HOᴺ(txt<F> inˀ) noexcept -> void
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_HOᴺ(txt<F> inˀ) noexcept -> void
 {
 	if constexpr (S == 'L')
 	{
@@ -1176,7 +1182,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	}
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_CIᴼ(txt<F> inˀ) noexcept -> void
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_CIᴼ(txt<F> inˀ) noexcept -> void
 {
 	if constexpr (S == 'L')
 	{
@@ -1192,7 +1198,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	}
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_CIᴺ(txt<F> inˀ) noexcept -> void
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> template <typename F> constexpr auto x69::API::concat<Tᴺ...>::needle<S>::_CIᴺ(txt<F> inˀ) noexcept -> void
 {
 	if constexpr (S == 'L')
 	{
@@ -1211,17 +1217,17 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 #pragma endregion cat::needle
 #pragma    region cat::handle
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr x69::API::concat<Tᴺ...>::handle<S>::operator x69::codeᵖᵗ() const&& noexcept // getter..?
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr x69::API::concat<Tᴺ...>::handle<S>::operator x69::codeᵖᵗ() const&& noexcept // getter..?
 {
 	return *ptr;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::handle<S>::operator==(codeᵖᵗ rhs) const&& noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::handle<S>::operator==(codeᵖᵗ rhs) const&& noexcept -> bool
 {
 	return *ptr == rhs;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::handle<S>::operator!=(codeᵖᵗ rhs) const&& noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::handle<S>::operator!=(codeᵖᵗ rhs) const&& noexcept -> bool
 {
 	return *ptr != rhs;
 }
@@ -1229,24 +1235,24 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 #pragma endregion cat::handle
 #pragma    region cat::cursor
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator*() const noexcept -> value_type
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator*() const noexcept -> value_type
 {
 	return *ptr;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator++(   ) noexcept -> cursor&
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator++(   ) noexcept -> cursor&
 {
 	       ++ptr;
 	return *this;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator--(   ) noexcept -> cursor&
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator--(   ) noexcept -> cursor&
 {
 	       --ptr;
 	return *this;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator++(int) noexcept -> cursor
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator++(int) noexcept -> cursor
 {
 	const auto copy {*this};
 	              ++(*this);
@@ -1254,7 +1260,7 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return copy;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator--(int) noexcept -> cursor
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator--(int) noexcept -> cursor
 {
 	const auto copy {*this};
 	              --(*this);
@@ -1262,12 +1268,12 @@ template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>(
 	return copy;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator==(const cursor& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator==(const cursor& rhs) const noexcept -> bool
 {
 	return ptr == rhs.ptr;
 }
 
-template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator!=(const cursor& rhs) const noexcept -> bool
+template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) template <char S> constexpr auto x69::API::concat<Tᴺ...>::cursor<S>::operator!=(const cursor& rhs) const noexcept -> bool
 {
 	return ptr != rhs.ptr;
 }
@@ -1882,11 +1888,11 @@ noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code
 			}
 			else [[likely]]
 			{
-				if (!fn(ptr,ptr+off))
+				if (!fn(ptr, ptr + off))
 				{
 					return;
 				}
-				ptr += (/**/off/**/);
+				ptr += off; // skip RHS
 			}
 		}
 	}
@@ -1938,11 +1944,11 @@ noexcept (std::is_nothrow_invocable_v<decltype(fn), const typename Fʳʰˢ::code
 			}
 			else [[likely]]
 			{
-				if (!fn(ptr,ptr+off))
+				if (!fn(ptr, ptr + off))
 				{
 					return;
 				}
-				ptr += (/**/off/**/);
+				ptr += off; // skip RHS
 			}
 		}
 	}
@@ -1952,6 +1958,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 {
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
+
+	if constexpr (!Fᵒᵘᵗ::is_variable
+	              &&
+	              !Fᵒᵘᵗ::is_stateful)
+	{
+		// O(1); for ASCII/UTF-32, and anything thereof
+		return head + off < tail ? head + off : nullptr;
+	}
 
 	const unit* dest {head};
 
@@ -1968,6 +1982,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 {
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
+
+	if constexpr (!Fᵒᵘᵗ::is_variable
+	              &&
+	              !Fᵒᵘᵗ::is_stateful)
+	{
+		// O(1); for ASCII/UTF-32, and anything thereof
+		return head + off < tail ? head + off : nullptr;
+	}
 
 	const unit* dest {head};
 
@@ -2017,6 +2039,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(const typename
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
 
+	if constexpr (!Fᵒᵘᵗ::is_variable
+	              &&
+	              !Fᵒᵘᵗ::is_stateful)
+	{
+		// O(1); for ASCII/UTF-32, and anything thereof
+		return head < head - off ? head - off : nullptr;
+	}
+
 	const unit* dest {tail};
 
 	                                  if (dest == head) { return nullptr; } // RTL; closed-interval ‹𝟹
@@ -2032,6 +2062,14 @@ template <typename Fᵒᵘᵗ> constexpr auto x69::detail::substr(/*&*/ typename
 {
 	   typedef typename Fᵒᵘᵗ::codeᵘᵗ unit;
 	// typedef typename Fˢʳᶜ::codeᵘᵗ unit;
+
+	if constexpr (!Fᵒᵘᵗ::is_variable
+	              &&
+	              !Fᵒᵘᵗ::is_stateful)
+	{
+		// O(1); for ASCII/UTF-32, and anything thereof
+		return head < head - off ? head - off : nullptr;
+	}
 
 	/*&*/ unit* dest {tail};
 

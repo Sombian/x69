@@ -1,33 +1,41 @@
 {
 	"configurePresets":
 	[
-		{ "name": "gcc", "generator": "Ninja", "binaryDir": "${sourceDir}/out/${presetName}", "cacheVariables":
+		{
+			"name": "main",
+			"hidden": true,
+			"$comment": ["그런데 그때 닌자가 나타났다..."],
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/out/${presetName}"
+		},
+		{ "name": "gcc", "inherits": "main", "cacheVariables":
 		{
 			"CMAKE_C_COMPILER": "gcc",
 			"CMAKE_CXX_COMPILER": "g++"
 		}},
-		{ "name": "msvc", "generator": "Ninja", "binaryDir": "${sourceDir}/out/${presetName}", "cacheVariables":
-		{
-			"CMAKE_C_COMPILER": "cl",
-			"CMAKE_CXX_COMPILER": "cl"
-		}},
-		{ "name": "clang", "generator": "Ninja", "binaryDir": "${sourceDir}/out/${presetName}", "cacheVariables":
+		{ "name": "clang", "inherits": "main", "cacheVariables":
 		{
 			"CMAKE_C_COMPILER": "clang",
 			"CMAKE_CXX_COMPILER": "clang++"
-		}}
+		}},
+		{ "name": "vs2026", "inherits": "main", "cacheVariables":
+		{
+			"CMAKE_C_COMPILER": "cl.exe",
+			"CMAKE_CXX_COMPILER": "cl.exe"
+		},
+		"generator": "Visual Studio 18 2026"}
 	],
 	"buildPresets":
 	[
 		{ "name": "gcc", "configurePreset": "gcc" },
-		{ "name": "msvc", "configurePreset": "msvc" },
-		{ "name": "clang", "configurePreset": "clang" }
+		{ "name": "clang", "configurePreset": "clang" },
+		{ "name": "vs2026", "configurePreset": "vs2026" }
 	],
 	"testPresets":
 	[
 		{ "name": "gcc", "configurePreset": "gcc" },
-		{ "name": "msvc", "configurePreset": "msvc" },
-		{ "name": "clang", "configurePreset": "clang" }
+		{ "name": "clang", "configurePreset": "clang" },
+		{ "name": "vs2026", "configurePreset": "vs2026" }
 	],
-	"version": 3
+	"version": 10
 }

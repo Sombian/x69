@@ -112,7 +112,7 @@ namespace x69
 			constexpr auto _tail() const noexcept -> const unit*;
 
 			template <typename... Tᴺ> // befriend concat<?..> := cstr<?>
-				requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...)
+				requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...)
 			friend class /**/ concat; // befriend concat<?..> := cstr<?>
 
 		public:
@@ -150,10 +150,14 @@ namespace x69
 			constexpr auto rend() const noexcept -> cursor<'R'>;
 
 			// 𝑓 → MRU impl, suitable for look-{before/ahead}.
-			template <long N = 3>
-			constexpr auto it() const noexcept -> std::tuple<window<N>, usize>;
-			template <long N = 3>
-			constexpr auto it() /*&*/ noexcept -> std::tuple<window<N>, usize>;
+			template <long N = 3> constexpr auto it() const noexcept -> std::tuple // uniform API
+			<
+				std::conditional_t<!F::is_variable && !F::is_stateful, const _&, window<N>>, usize
+			>;
+			template <long N = 3> constexpr auto it() /*&*/ noexcept -> std::tuple // uniform API
+			<
+				std::conditional_t<!F::is_variable && !F::is_stateful, /*&*/ _&, window<N>>, usize
+			>;
 
 			constexpr auto operator[](usize rhs) const noexcept -> handle<'L'>;
 			constexpr auto operator[](magic rhs) const noexcept -> handle<'R'>;
@@ -361,7 +365,7 @@ namespace x69
 			};
 		};
 
-		template <typename... Tᴺ> requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...) class concat
+		template <typename... Tᴺ> requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...) class concat
 		{
 			typedef std::conditional_t<sizeof...(Tᴺ) <= std::numeric_limits<u8>::max(), u8,
 			        std::conditional_t<sizeof...(Tᴺ) <= std::numeric_limits<u16>::max(), u16,
@@ -390,9 +394,9 @@ namespace x69
 			template <char S>        class cursor;
 			template <char S> friend class cursor;
 
-			template <typename... Tᴹ> // befriend concat<Ts...>; Ts := Tᴺ
-			requires (requires { ::x69::txt {std::declval<Tᴹ>()}; } && ...)
-			friend class /**/ concat; // befriend concat<Ts...>; Ts := Tᴺ
+			template <typename... Tᴹ> // befriend concat<Ts...>..?
+			requires (requires (Tᴹ& t) { ::x69::txt {t}; } && ...)
+			friend class /**/ concat; // befriend concat<Ts...>..?
 
 		public:
 
@@ -508,11 +512,11 @@ namespace x69
 
 		private:
 
-			constexpr auto _atᴸᵀᴿ(const slot& i, auto&& fn) const noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
-			-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...)); // compat; MINᴵ < I < MAXᴵ & fn must accept txt<?>
+			constexpr auto _atᴸᵀᴿ(const slot& i, auto&& fn) const noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...))
+			-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...)); // compat; MINᴵ < I < MAXᴵ & fn must accept txt<?>
 
-			constexpr auto _atᴿᵀᴸ(const slot& i, auto&& fn) const noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...))
-			-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ>()})> && ...)); // compat; MINᴵ < I < MAXᴵ & fn must accept txt<?>
+			constexpr auto _atᴿᵀᴸ(const slot& i, auto&& fn) const noexcept ((std::is_nothrow_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...))
+			-> void requires ((std::is_invocable_r_v<bool, decltype(fn), decltype(txt {std::declval<Tᴺ&>()})> && ...)); // compat; MINᴵ < I < MAXᴵ & fn must accept txt<?>
 
 		private:
 
@@ -617,8 +621,8 @@ namespace x69
 
 		constexpr auto operator+(auto&& lhs,
 		                         auto&& rhs) noexcept -> concat<decltype(lhs),
-		                                                        decltype(rhs)> requires requires { txt {std::declval<decltype(lhs)>()}; }
-		                                                                             && requires { txt {std::declval<decltype(rhs)>()}; }
+		                                                        decltype(rhs)> requires requires { txt {lhs}; }
+		                                                                             && requires { txt {rhs}; }
 		{
 			return std::make_from_tuple<concat<decltype(lhs), decltype(rhs)>>(std::forward_as_tuple(lhs, rhs));
 		}
@@ -638,9 +642,9 @@ namespace x69
 		template <typename          > friend class txt      ;
 		template <typename, typename> friend class API::cstr;
 
-		template <typename... Tᴺ> // condition relies on txt's constructor
-			requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...)
-		friend class API::concat; // condition relies on txt's constructor
+		template <typename... Tᴺ> // befriend concat<?..> := cstr<?>
+			requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...)
+		friend class API::concat; // befriend concat<?..> := cstr<?>
 
 	public:
 
@@ -656,22 +660,44 @@ namespace x69
 		}
 
 		template <usize N>
-		// from {literal}
-		constexpr txt
+		// from {cstr}
+		constexpr txt // lvalue
 		(
 			const unit (&init)[N]
 		)
 		noexcept : txt(&init[N - N],
-		               &init[N - 1]) {}
+		               &init[N - 1])
+		{
+			assert(*tail == '\0');
+		}
 
 		template <typeᵃʳᵍˢ A>
-		// from {x69::str<F>}
-		constexpr txt
+		// from {str<F>}
+		constexpr txt // lvalue
 		(
 			const str<F, A>& init
 		)
 		noexcept : txt(init._head(),
-		               init._tail()) {}
+		               init._tail())
+		{
+			assert(*tail == '\0');
+		}
+
+		template <usize N>
+		// from {cstr}
+		constexpr txt // rvalue
+		(
+			unit (&&)[N]
+		)
+		noexcept = delete;
+
+		template <typeᵃʳᵍˢ A>
+		// from {str<F>}
+		constexpr txt // rvalue
+		(
+			str<F, A>&&
+		)
+		noexcept = delete;
 
 		constexpr txt // ASCII
 		(
@@ -721,9 +747,9 @@ namespace x69
 		template <typename          > friend class txt      ;
 		template <typename, typename> friend class API::cstr;
 
-		template <typename... Tᴺ> // condition relies on txt's constructor
-			requires (requires { ::x69::txt {std::declval<Tᴺ>()}; } && ...)
-		friend class API::concat; // condition relies on txt's constructor
+		template <typename... Tᴺ> // befriend concat<?..> := cstr<?>
+			requires (requires (Tᴺ& t) { ::x69::txt {t}; } && ...)
+		friend class API::concat; // befriend concat<?..> := cstr<?>
 
 		enum mode : byte
 		{
@@ -760,8 +786,7 @@ namespace x69
 			byte bytes [sizeof(blob) / sizeof(char)];
 		};
 
-		   constexpr auto _mode() const noexcept -> mode;
-		// constexpr auto _hash() const noexcept -> byte;
+		constexpr auto _mode() const noexcept -> mode;
 
 		constexpr auto _head() const noexcept -> const unit*;
 		constexpr auto _head() /*&*/ noexcept -> /*&*/ unit*;
@@ -805,6 +830,15 @@ namespace x69
 		// sets the number of code units it can hold, excluding {null-term}.
 		constexpr auto spare(usize inˀ) /*&*/ noexcept -> void;
 
+		template <long N = 3> constexpr auto it() const noexcept -> std::tuple // uniform API
+		<
+			std::conditional_t<!F::is_variable && !F::is_stateful, const str&, windowᶠⁱⁿ<N>>, usize
+		>;
+		template <long N = 3> constexpr auto it() /*&*/ noexcept -> std::tuple // uniform API
+		<
+			std::conditional_t<!F::is_variable && !F::is_stateful, /*&*/ str&, windowᵐᵘᵗ<N>>, usize
+		>;
+
 		constexpr auto operator[](usize rhs) const noexcept -> handleᶠⁱⁿ<'L'>;
 		constexpr auto operator[](usize rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'L'>;
 
@@ -813,11 +847,6 @@ namespace x69
 
 		constexpr auto operator[](clamp rhs) const noexcept -> handleᶠⁱⁿ<'R'>;
 		constexpr auto operator[](clamp rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>;
-
-		template <long N = 3>
-		constexpr auto it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>;
-		template <long N = 3>
-		constexpr auto it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>;
 
 		   constexpr auto operator=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; };
 		// constexpr auto operator=(auto&& rhs)&& noexcept -> str&& requires requires { txt {rhs}; };
@@ -967,11 +996,7 @@ namespace x69
 		std::is_nothrow_convertible_v<std::ranges::range_value_t<decltype(inˀ)>, x69::codeᵖᵗ>
 	)
 	{
-		for (x69::codeᵖᵗ x : inˀ)
-		{
-			::operator<<(os, x);
-		}
-		return os;
+		for (x69::codeᵖᵗ x : inˀ) ::operator<<(os, x); return std::forward<decltype(os)>(os);
 	}
 
 	template <template <typename> typename Aˀ = std::allocator> static auto fileof(auto&& path) noexcept -> std::optional
@@ -1070,10 +1095,8 @@ namespace x69
 			while (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)))
 			{
 				dedupe:
-				if (buff == '\r'
-				    &&
-				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) ?  buff != '\n'
-				                                                             : *dest != '\n')
+				if (buff == '\r' && (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) ?  buff != '\n'
+				                                                                             : *dest != '\n')
 				)
 				{
 					*(dest++) = '\n';
@@ -1106,10 +1129,8 @@ namespace x69
 			while (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) && (buff = std::byteswap(buff)))
 			{
 				dedupe:
-				if (buff == '\r'
-				    &&
-				    (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) && (buff = std::byteswap(buff)) ?  buff != '\n'
-				                                                                                             : *dest != '\n')
+				if (buff == '\r' && (ifs.read(reinterpret_cast<char*>(&buff), sizeof(unitˀ)) && (buff = std::byteswap(buff)) ?  buff != '\n'
+				                                                                                                             : *dest != '\n')
 				)
 				{
 					*(dest++) = '\n';
@@ -1267,6 +1288,7 @@ namespace x69
 //──────────────────"
 #include "impl/str.hh"
 #include "impl/txt.hh"
+
 #include "impl/🧲/UTF8.hh"
 #include "impl/🧲/UTF16.hh"
 #include "impl/🧲/UTF32.hh"

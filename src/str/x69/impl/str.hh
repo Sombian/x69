@@ -81,6 +81,22 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=
 	return *this;
 }
 
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple
+<
+	std::conditional_t<!F::is_variable && !F::is_stateful, const str&, windowᶠⁱⁿ<N>>, usize // sometimes &self is sufficient
+>
+{
+	return super::template it<N>();
+}
+
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple
+<
+	std::conditional_t<!F::is_variable && !F::is_stateful, /*&*/ str&, windowᵐᵘᵗ<N>>, usize // sometimes &self is sufficient
+>
+{
+	return {{{_head(), _tail()}, this}, 0};
+}
+
 template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usize rhs) const noexcept -> handleᶠⁱⁿ<'L'>
 {
 	return super::operator[](rhs);
@@ -109,16 +125,6 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[
 template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
 {
 	return {super::operator[](rhs), this};
-}
-
-template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple<windowᶠⁱⁿ<N>, usize>
-{
-	return super::template it<N>();
-}
-
-template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple<windowᵐᵘᵗ<N>, usize>
-{
-	return {{{_head(), _tail()}, this}, 0};
 }
 
 template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=(auto&& rhs)& noexcept -> str& requires requires { txt {rhs}; }

@@ -2,16 +2,16 @@ cmake_minimum_required(VERSION 3.24)
 
 include(CheckSourceRuns)
 
-set(CMAKE_POLICY_DEFAULT_CMP0000 NEW)
-set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
-
 project(x69 LANGUAGES CXX)
-
-set(CMAKE_C_EXTENSIONS OFF)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_COLOR_MAKEFILE ON)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
+
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
@@ -19,22 +19,13 @@ set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
-set(CMAKE_C_USE_RESPONSE_FILE_FOR_OBJECTS OFF)
-set(CMAKE_C_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
+set(IF_MSVC "$<CXX_COMPILER_ID:MSVC>") # microslop <3
+set(IF_GNUC "$<CXX_COMPILER_ID:GNU,Clang,AppleClang>")
 
-set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_OBJECTS OFF)
-set(CMAKE_CXX_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
+add_compile_options("$<${IF_MSVC}:/Zi;/W4;/sdl;/FS;/MP;/JMC;/RTC1>"
+                    "$<${IF_GNUC}:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
 
-set(CXX_MSVC "$<CXX_COMPILER_ID:MSVC>") # microslop <3
-set(CXX_UNIX "$<CXX_COMPILER_ID:GNU,Clang,AppleClang>")
-
-add_compile_options("$<${CXX_MSVC}:/Zi;/W4;/sdl;/FS;/MP;/JMC;/RTC1>"
-                    "$<${CXX_UNIX}:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
-
-foreach(FLAG fuzzer;
-             address;
-             undefined)
-	# ^^^^
+foreach(FLAG fuzzer;address;undefined)
 	if(MSVC)
 		set(argv "/fsanitize=${FLAG}")
 	else()
@@ -75,8 +66,8 @@ file(GLOB x69_MOD LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/s
 
 add_library(CLANGD_FIX OBJECT EXCLUDE_FROM_ALL)
 
-target_compile_options(CLANGD_FIX PRIVATE $<${CXX_MSVC}:/Zs;/Bt+> # <3
-                                          $<${CXX_UNIX}:-fsyntax-only>)
+target_compile_options(CLANGD_FIX PRIVATE $<${IF_MSVC}:/Zs;/Bt+> # <3
+                                          $<${IF_GNUC}:-fsyntax-only>)
 
 function(x69_init_feat PKG)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${PKG})
@@ -88,12 +79,12 @@ function(x69_init_feat PKG)
 	file(GLOB_RECURSE SRC CONFIGURE_DEPENDS "${DIR}/*.c" "${DIR}/*.cc"
 	                                        "${DIR}/*.h" "${DIR}/*.hh")
 
-	foreach(_ ${SRC})
-		set_source_files_properties(${_} PROPERTIES LANGUAGE CXX
+	foreach(HPP ${SRC})
+		set_source_files_properties(${HPP} PROPERTIES LANGUAGE CXX
 			# fix: CLANGD discovery & POISON definition; code style
 			COMPILE_OPTIONS "-I${DIR}" COMPILE_DEFINITIONS "POISON")
 	endforeach()
-	# make CLANGD LSP aware of the header(s)
+	# let CLANGD LSP aware of the header(s)
 	target_sources(CLANGD_FIX PRIVATE ${SRC})
 endfunction()
 
@@ -104,8 +95,8 @@ function(x69_init_test PKG)
 
 	target_link_libraries(test_${PKG} PRIVATE ${PKG})
 
-	target_compile_options(test_${PKG} PRIVATE $<${CXX_MSVC}:/FI x69/${PKG}.hh> # <3
-	                                           $<${CXX_UNIX}:-include x69/${PKG}.hh>)
+	target_compile_options(test_${PKG} PRIVATE $<${IF_MSVC}:/FI x69/${PKG}.hh> # <3
+	                                           $<${IF_GNUC}:-include x69/${PKG}.hh>)
 
 	set_target_properties(test_${PKG} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                             VS_GLOBAL_EnableClangTidyCodeAnalysis true
@@ -189,43 +180,39 @@ endforeach()
 
 set(DEBUG_TASK [=[
 	{
-		"label": "[${cpp}] ${bin}",
+		"label": "[${CXX}] ${TGT}",
+		"request": "launch",
+		"adapter": "CodeLLDB",
+		"program": "${PROGRAM}",
 		"build":
 		{
 			"args":
 			[
 				"--build",
-				"--preset", "${cpp}",
-				"--target", "test_${bin}"
+				"--preset", "${CXX}",
+				"--target", "${TGT}",
 			],
 			"command": "cmake",
 		},
-		"program": "./out/${cpp}/test_${bin}${CMAKE_EXECUTABLE_SUFFIX}",
-		"request": "launch",
-		"adapter": "CodeLLDB",
 		"initCommands": ["command source $ZED_WORKTREE_ROOT/.lldbinit"],
 	},
 ]=])
 set(DEBUG_JSON "")
 
-foreach(ITEM gcc;
-             msvc;
-             clang)
-	# ^^^^
-	foreach(PATH ${x69_MOD})
-		if(IS_DIRECTORY ${PATH})
-			  get_filename_component(NAME ${PATH} NAME)
-			# get_filename_component(FOLD ${PATH} PATH)
+get_property(SUITE DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
 
-				set(cpp "${ITEM}")
-				set(bin "${NAME}")
+foreach(CXX gcc;clang;vs2026)
+	foreach(TGT IN LISTS SUITE)
+		if(TGT MATCHES "^test_")
+			# $<TARGET_FILE:?> is not sufficient w/ other preset in use
+			set(PROGRAM "./out/${CXX}/${TGT}${CMAKE_EXECUTABLE_SUFFIX}")
 
-				string(CONFIGURE "${DEBUG_TASK}"
-				TASK) # out = str templ expansion
-
-				string(APPEND DEBUG_JSON ${TASK})
+			string(CONFIGURE "${DEBUG_TASK}"
+			TASK) # out = str templ expansion
+		
+			string(APPEND DEBUG_JSON ${TASK})
 		endif()
 	endforeach()
 endforeach()
 
-file(WRITE "${CMAKE_SOURCE_DIR}/.zed/debug.json" "[\n${DEBUG_JSON}]\n")
+file(GENERATE OUTPUT "${CMAKE_SOURCE_DIR}/.zed/debug.json" CONTENT "[\n${DEBUG_JSON}]\n")
