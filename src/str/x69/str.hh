@@ -60,16 +60,16 @@ namespace x69
 	                                                                        \
 	    typedef _unit codeᵘᵗ;                                               \
 	                                                                        \
-	    static constexpr auto /* 𝑓 code point → abs(len) */                 \
+	    static constexpr auto /* 𝑓 → code point → abs(len) */               \
 	    size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride;       \
-	    static constexpr auto /* 𝑓 { buffer } → pos(len) */                 \
+	    static constexpr auto /* 𝑓 → { buffer } → pos(len) */               \
 	    next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride;       \
-	    static constexpr auto /* 𝑓 { buffer } → neg(len) */                 \
+	    static constexpr auto /* 𝑓 → { buffer } → neg(len) */               \
 	    back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride;       \
 	                                                                        \
-	    static constexpr auto /* 𝑓 a code point into { buffer }. */         \
+	    static constexpr auto /* 𝑓 → a code point into { buffer }. */       \
 	    encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void; \
-	    static constexpr auto /* 𝑓 { buffer } into a code point */          \
+	    static constexpr auto /* 𝑓 → { buffer } into a code point */        \
 	    decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride dir) noexcept -> void; \
 	}                                                                       \
 

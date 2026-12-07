@@ -120,25 +120,6 @@ TEST_CASE("search")
 	CHECK(!str.contains(u8"foo baz"));
 }
 
-TEST_CASE("sanity")
-{
-	x69::str str {u8"abcabc"};
-
-	CHECK(str.split(u8"?").size() == 1);
-	CHECK(str.match(u8"?").size() == 0);
-
-	CHECK(str.split(str.substr(0, 3)) == std::vector<x69::txt8>
-	{
-		u8"",
-		u8"",
-	});
-	CHECK(str.match(str.substr(0, 3)) == std::vector<x69::txt8>
-	{
-		u8"abc",
-		u8"abc",
-	});
-}
-
 TEST_CASE("concat")
 {
 	x69::str8 foo {u8"foo"};
@@ -317,6 +298,26 @@ TEST_CASE("UTF-16")
 	CHECK(str[3] == U'\U0001D54F');
 
 	CHECK(str == U"\U00020000\U00020BB7\U0010FFFF\U0001D54F");
+}
+
+TEST_CASE("sanity")
+{
+	x69::str str {u8"abcabc"};
+
+	// edge case handle; 0 search occurance
+	CHECK(str.split(u8"ㅈㅅㅋ").size() == 1);
+	CHECK(str.match(u8"ㅈㅅㅋ").size() == 0);
+
+	CHECK(str.split(str.substr(0, 3)) == std::vector<x69::txt8>
+	{         //     ↓
+		u8"", // |abc|abc|
+		u8"", // |abc|abc|
+	});       //         ↑
+	CHECK(str.match(str.substr(0, 3)) == std::vector<x69::txt8>
+	{            // ↓~~~↓
+		u8"abc", // |abc|abc|
+		u8"abc", // |abc|abc|
+	});          //     ↑~~~↑
 }
 
 TEST_CASE("fileof")

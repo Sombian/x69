@@ -82,11 +82,11 @@ namespace x69
 
 	#define typeᵃʳᵍˢ template <typename...> typename
 
-	#define constructᶜᵒᵖʸ(T) constexpr T(const T& lval) noexcept
-	#define constructᵐᵒᵛᵉ(T) constexpr T(/*&*/ T&& rval) noexcept
+	#define constructᶜᵒᵖʸ(_T) constexpr _T(const _T& lval) noexcept
+	#define constructᵐᵒᵛᵉ(_T) constexpr _T(/*&*/ _T&& rval) noexcept
 
-	#define assignmentᶜᵒᵖʸ(T) constexpr auto operator=(const T& lval) noexcept -> T&
-	#define assignmentᵐᵒᵛᵉ(T) constexpr auto operator=(/*&*/ T&& rval) noexcept -> T&
+	#define assignmentᶜᵒᵖʸ(_T) constexpr auto operator=(const _T& lval) noexcept -> _T&
+	#define assignmentᵐᵒᵛᵉ(_T) constexpr auto operator=(/*&*/ _T&& rval) noexcept -> _T&
 
 	#define NEW_TYPE(_name, _type, ...) struct _name final : public new_t<_name, _type> \
 	{                                                                                   \
