@@ -27,9 +27,9 @@ add_compile_options("$<${IF_MSVC}:/Zi;/W4;/sdl;/FS;/MP;/JMC;/RTC1>"
 
 foreach(flag fuzzer;address;undefined)
 	if(MSVC)
-		set(arg "/fsanitize=${FLAG}")
+		set(arg "/fsanitize=${flag}")
 	else()
-		set(arg "-fsanitize=${FLAG}")
+		set(arg "-fsanitize=${flag}")
 	endif()
 
 	set(CMAKE_REQUIRED_QUIET TRUE)
@@ -87,6 +87,7 @@ function(new_feat ID)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${ID})
 
 	add_library(${ID} INTERFACE) # header-only library
+	add_library(x69::${ID} ALIAS ${ID}) # library alias
 	target_compile_features(${ID} INTERFACE cxx_std_23)
 	target_include_directories(${ID} INTERFACE ${DIR})
 
