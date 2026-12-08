@@ -1265,12 +1265,12 @@ namespace x69
 	txt(const char16_t&) -> txt<UTF_16>;
 	txt(const char32_t&) -> txt<UTF_32>;
 
-	#if defined(__GNUC__)
+	#if defined(__clang__)
 		[[deprecated("use-after-free")]] txt(char&&) -> txt<ASCII>;
 		[[deprecated("use-after-free")]] txt(char8_t&&) -> txt<UTF_8>;
 		[[deprecated("use-after-free")]] txt(char16_t&&) -> txt<UTF_16>;
 		[[deprecated("use-after-free")]] txt(char32_t&&) -> txt<UTF_32>;
-	#elif defined(__clang__)
+	#elif defined(__GNUC__)
 		[[deprecated("use-after-free")]] txt(char&&) -> txt<ASCII>;
 		[[deprecated("use-after-free")]] txt(char8_t&&) -> txt<UTF_8>;
 		[[deprecated("use-after-free")]] txt(char16_t&&) -> txt<UTF_16>;
@@ -1283,9 +1283,7 @@ namespace x69
 	#endif
 }
 
-//──────────────────"
 #include "impl/📦.hh"
-//──────────────────"
 #include "impl/str.hh"
 #include "impl/txt.hh"
 
@@ -1294,43 +1292,60 @@ namespace x69
 #include "impl/🧲/UTF32.hh"
 #include "impl/🧲/ASCII.hh"
 
+template <typename F> struct std::hash<x69::txt<F>>
+{
+	std::size_t operator()(const x69::str<F>& txt) const noexcept
+	{
+		[[maybe_unused]] constexpr std::uint64_t K {0x517CC1B727220A95ULL};
+
+		std::uint64_t hash {0};
+
+		for (char32_t x : txt)
+		{
+			// self.hash = self.hash.rotate_left(5).bitxor(i).wrapping_mul(K)
+			hash = (std::rotl(hash, 5) ^ static_cast<std::uint64_t>(x)) * K;
+		}
+		return hash; // thx 🦀
+	}
+};
+
+template <typename F,
+          typeᵃʳᵍˢ A> struct std::hash<x69::str<F,
+                                                A>>
+{
+	std::size_t operator()(const x69::str<F,
+	                                      A>& str) const noexcept
+	{
+		[[maybe_unused]] constexpr std::uint64_t K {0x517CC1B727220A95ULL};
+
+		std::uint64_t hash {0};
+
+		for (char32_t x : str)
+		{
+			// self.hash = self.hash.rotate_left(5).bitxor(i).wrapping_mul(K)
+			hash = (std::rotl(hash, 5) ^ static_cast<std::uint64_t>(x)) * K;
+		}
+		return hash; // thx 🦀
+	}
+};
+
 inline auto operator<<(std::ostream& os, char32_t code) noexcept -> std::ostream&
 {
-	char out[4]; short unit {0};
+	char8_t buffer[4] {0, 0, 0, 0}; auto stride {x69::UTF_8::size(code)};
 
-	/**/ if (code <= 0x00007F)
-	{
-		out[unit++] = static_cast<char>(code /* safe to truncate */);
-	}
-	else if (code <= 0x0007FF)
-	{
-		out[unit++] = static_cast<char>(0xC0 | ((code >> 06) & 0x1F));
-		out[unit++] = static_cast<char>(0x80 | ((code >> 00) & 0x3F));
-	}
-	else if (code <= 0x00FFFF)
-	{
-		out[unit++] = static_cast<char>(0xE0 | ((code >> 12) & 0x0F));
-		out[unit++] = static_cast<char>(0x80 | ((code >> 06) & 0x3F));
-		out[unit++] = static_cast<char>(0x80 | ((code >> 00) & 0x3F));
-	}
-	else if (code <= 0x10FFFF)
-	{
-		out[unit++] = static_cast<char>(0xF0 | ((code >> 18) & 0x07));
-		out[unit++] = static_cast<char>(0x80 | ((code >> 12) & 0x3F));
-		out[unit++] = static_cast<char>(0x80 | ((code >> 06) & 0x3F));
-		out[unit++] = static_cast<char>(0x80 | ((code >> 00) & 0x3F));
-	}
-	return os.write(out, unit);
+	x69::UTF_8::encode(code, reinterpret_cast<char8_t*>(buffer), stride);
+
+	return os.write(reinterpret_cast<char*>(buffer), stride); // safe..?
 }
 
 inline auto operator>>(std::istream& is, x69::codeᵖᵗ code) noexcept -> std::istream&
 {
-	return is >> static_cast<char32_t>(code);
+	return is >> static_cast<char32_t>(code); // delegates to 'char32_t'
 }
 
 inline auto operator<<(std::ostream& os, x69::codeᵖᵗ code) noexcept -> std::ostream&
 {
-	return os << static_cast<char32_t>(code);
+	return os << static_cast<char32_t>(code); // delegates to 'char32_t'
 }
 
 constexpr auto operator ""_str(const char* ptr, x69::usize len) noexcept -> x69::strˀ

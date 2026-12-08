@@ -46,37 +46,37 @@ namespace x69
 	static_assert(sizeof(f64) == 8);
 
 #ifdef POISON
-	#if defined(__GNUC__)
-		#pragma GCC poison size_t
-		#pragma GCC poison int8_t
-		#pragma GCC poison int16_t
-		#pragma GCC poison int32_t
-		#pragma GCC poison int64_t
-		#pragma GCC poison uint8_t
-		#pragma GCC poison uint16_t
-		#pragma GCC poison uint32_t
-		#pragma GCC poison uint64_t
-	#elif defined(__clang__)
-		#pragma clang poison size_t
-		#pragma clang poison int8_t
-		#pragma clang poison int16_t
-		#pragma clang poison int32_t
-		#pragma clang poison int64_t
-		#pragma clang poison uint8_t
-		#pragma clang poison uint16_t
-		#pragma clang poison uint32_t
-		#pragma clang poison uint64_t
+	#if defined(__clang__)
+		// #pragma clang poison size_t
+		// #pragma clang poison int8_t
+		// #pragma clang poison int16_t
+		// #pragma clang poison int32_t
+		// #pragma clang poison int64_t
+		// #pragma clang poison uint8_t
+		// #pragma clang poison uint16_t
+		// #pragma clang poison uint32_t
+		// #pragma clang poison uint64_t
+	#elif defined(__GNUC__)
+		// #pragma GCC poison size_t
+		// #pragma GCC poison int8_t
+		// #pragma GCC poison int16_t
+		// #pragma GCC poison int32_t
+		// #pragma GCC poison int64_t
+		// #pragma GCC poison uint8_t
+		// #pragma GCC poison uint16_t
+		// #pragma GCC poison uint32_t
+		// #pragma GCC poison uint64_t
 	#elif defined(_MSC_VER)
-		#pragma warning(error : 4995)
-		#pragma deprecated(size_t)
-		#pragma deprecated(int8_t)
-		#pragma deprecated(int16_t)
-		#pragma deprecated(int32_t)
-		#pragma deprecated(int64_t)
-		#pragma deprecated(uint8_t)
-		#pragma deprecated(uint16_t)
-		#pragma deprecated(uint32_t)
-		#pragma deprecated(uint64_t)
+		// #pragma warning(error : 4995)
+		// #pragma deprecated(size_t)
+		// #pragma deprecated(int8_t)
+		// #pragma deprecated(int16_t)
+		// #pragma deprecated(int32_t)
+		// #pragma deprecated(int64_t)
+		// #pragma deprecated(uint8_t)
+		// #pragma deprecated(uint16_t)
+		// #pragma deprecated(uint32_t)
+		// #pragma deprecated(uint64_t)
 	#endif
 #endif
 

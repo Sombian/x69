@@ -25,26 +25,27 @@ set(IF_GNUC "$<CXX_COMPILER_ID:GNU,Clang,AppleClang>")
 add_compile_options("$<${IF_MSVC}:/Zi;/W4;/sdl;/FS;/MP;/JMC;/RTC1>"
                     "$<${IF_GNUC}:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
 
-foreach(FLAG fuzzer;address;undefined)
+foreach(flag fuzzer;address;undefined)
 	if(MSVC)
-		set(argv "/fsanitize=${FLAG}")
+		set(arg "/fsanitize=${FLAG}")
 	else()
-		set(argv "-fsanitize=${FLAG}")
+		set(arg "-fsanitize=${FLAG}")
 	endif()
 
-	set(CMAKE_REQUIRED_FLAGS "${argv}")
+	set(CMAKE_REQUIRED_QUIET TRUE)
+	set(CMAKE_REQUIRED_FLAGS ${arg})
 
 	# test if compiler can compile & link a w/ AddressSanitizer
-	check_source_runs(CXX [[int main(){return;}]] ASAN_${FLAG})
+	check_source_runs(CXX [[int main(){return;}]] asan_${flag})
 
-	if(ASAN_${FLAG})
-		add_link_options("${argv}")
-		add_compile_options("${argv}")
-		message(STATUS "${ESC}[1m/fsanitize=${FLAG}${ESC}[22m")
+	if(asan_${flag})
+		add_link_options("${arg}")
+		add_compile_options("${arg}")
+		# message(STATUS "${ESC}[1m/fsanitize=${flag}${ESC}[22m")
 	else()
-		# add_link_options("${argv}")
-		# add_compile_options("${argv}")
-		message(STATUS "${ESC}[9m/fsanitize=${FLAG}${ESC}[29m")
+		# add_link_options("${arg}")
+		# add_compile_options("${arg}")
+		# message(STATUS "${ESC}[9m/fsanitize=${flag}${ESC}[29m")
 	endif()
 endforeach()
 
@@ -57,24 +58,37 @@ if(MSVC)
 	                 "${CMAKE_CURRENT_BINARY_DIR}/clang_rt.asan_dynamic-x86_64.dll" SYMBOLIC)
 endif()
 
-#----------#
-#  𝑓 -> ?  #
-#----------#
+#------------#
+# gitmodules #
+#------------#
 
-file(GLOB GIT_MOD LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/pkg/*")
-file(GLOB x69_MOD LIST_DIRECTORIES true CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.gitmodules") # optional..?
+	file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/.gitmodules" gitmodules)
+	foreach(string IN LISTS gitmodules)
+		string(STRIP "${string}" string)
+		if(string MATCHES "^path[ \t]*=[ \t]*(.+)$")
+			if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_MATCH_1}/CMakeLists.txt")
+				add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_MATCH_1}" SYSTEM)
+			endif()
+		endif()
+	endforeach()
+endif()
+
+#------------#
+# {function} #
+#------------#
 
 add_library(CLANGD_FIX OBJECT EXCLUDE_FROM_ALL)
 
 target_compile_options(CLANGD_FIX PRIVATE $<${IF_MSVC}:/Zs;/Bt+> # <3
                                           $<${IF_GNUC}:-fsyntax-only>)
 
-function(x69_init_feat PKG)
-	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${PKG})
+function(new_feat ID)
+	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${ID})
 
-	add_library(${PKG} INTERFACE) # header-only library
-	target_compile_features(${PKG} INTERFACE cxx_std_23)
-	target_include_directories(${PKG} INTERFACE ${DIR})
+	add_library(${ID} INTERFACE) # header-only library
+	target_compile_features(${ID} INTERFACE cxx_std_23)
+	target_include_directories(${ID} INTERFACE ${DIR})
 
 	file(GLOB_RECURSE SRC CONFIGURE_DEPENDS "${DIR}/*.c" "${DIR}/*.cc"
 	                                        "${DIR}/*.h" "${DIR}/*.hh")
@@ -88,86 +102,78 @@ function(x69_init_feat PKG)
 	target_sources(CLANGD_FIX PRIVATE ${SRC})
 endfunction()
 
-function(x69_init_test PKG)
-	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/test/${PKG})
+function(new_test ID)
+	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/test/${ID})
 
-	add_executable(test_${PKG} "${DIR}/test.cc")
+	add_executable(test_${ID} "${DIR}/test.cc")
 
-	target_link_libraries(test_${PKG} PRIVATE ${PKG})
+	target_link_libraries(test_${ID} PRIVATE ${ID})
 
-	target_compile_options(test_${PKG} PRIVATE $<${IF_MSVC}:/FI x69/${PKG}.hh> # <3
-	                                           $<${IF_GNUC}:-include x69/${PKG}.hh>)
+	target_compile_options(test_${ID} PRIVATE $<${IF_MSVC}:/FI x69/${ID}.hh> # <3
+	                                           $<${IF_GNUC}:-include x69/${ID}.hh>)
 
-	set_target_properties(test_${PKG} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
-	                                             VS_GLOBAL_EnableClangTidyCodeAnalysis true
-	                                  # uniform dev environment
-	                                  DEBUGGER_WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+	set_target_properties(test_${ID} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
+	                                            VS_GLOBAL_EnableClangTidyCodeAnalysis true
+	                                 # uniform dev environment
+	                                 DEBUGGER_WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endfunction()
 
-#----------#
-#  (init)  #
-#----------#
+#------------#
+# int main() #
+#------------#
 
-foreach(PATH ${GIT_MOD})
-	if(IS_DIRECTORY ${PATH})
-		  get_filename_component(NAME ${PATH} NAME)
-		# get_filename_component(FOLD ${PATH} PATH)
+file(GLOB PKGs LIST_DIRECTORIES true # should be reliable enough..?
+               CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
 
-		add_subdirectory(${PATH} SYSTEM)
+foreach(DIR ${PKGs})
+	if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/x69")
+		# confirms "./src/<ID>/x69/<ID.hh>"..?
+		get_filename_component(ID ${DIR} NAME)
 
-		# message(STATUS "use (${NAME})")
+		new_feat(${ID})
+		new_test(${ID})
+
+		message(STATUS "[feat, test] := ${ID}")
 	endif()
 endforeach()
 
-foreach(PATH ${x69_MOD})
-	if(IS_DIRECTORY ${PATH})
-		  get_filename_component(NAME ${PATH} NAME)
-		# get_filename_component(FOLD ${PATH} PATH)
+#------------#
+# {deps.txt} #
+#------------#
 
-		x69_init_feat(${NAME}) # expands
-		x69_init_test(${NAME}) # expands
+foreach(DIR ${PKGs})
+	if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/x69")
+		# confirms "./src/<ID>/x69/<ID.hh>"..?
+		get_filename_component(ID ${DIR} NAME)
 
-		message(STATUS "init {x69::${NAME}}")
-	endif()
-endforeach()
+		set(TXT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/${ID}/deps.txt")
 
-#----------#
-# deps.txt #
-#----------#
-
-foreach(PATH ${x69_MOD})
-	if(IS_DIRECTORY ${PATH})
-		  get_filename_component(NAME ${PATH} NAME)
-		# get_filename_component(FOLD ${PATH} PATH)
-
-		set(FEAT_TXT "${CMAKE_SOURCE_DIR}/src/${NAME}/deps.txt")
-
-		if(EXISTS ${FEAT_TXT})
-			file(STRINGS ${FEAT_TXT} FEAT_DEPS)
+		if(EXISTS "${TXT_DIR}")
+			file(STRINGS "${TXT_DIR}" deps_txt)
 
 			set_property(DIRECTORY APPEND PROPERTY
-			CMAKE_CONFIGURE_DEPENDS "${FEAT_TXT}")
+			CMAKE_CONFIGURE_DEPENDS "${TXT_DIR}")
 
-			foreach(DEP ${FEAT_DEPS})
-				string(STRIP ${DEP} DEP)
-				if(NOT DEP MATCHES "^#" AND NOT DEP STREQUAL "")
-					target_link_libraries(${NAME} INTERFACE ${DEP})
+			foreach(string IN LISTS deps_txt)
+				string(STRIP "${string}" string)
+				if(NOT string MATCHES "^#" AND NOT string STREQUAL "")
+					target_link_libraries(${ID} INTERFACE ${string})
 				endif()
 			endforeach()
 		endif()
 
-		set(TEST_TXT "${CMAKE_SOURCE_DIR}/test/${NAME}/deps.txt")
+		set(TXT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/test/${ID}/deps.txt")
 
-		if(EXISTS ${TEST_TXT})
-			file(STRINGS ${TEST_TXT} TEST_DEPS)
+		if(EXISTS "${TXT_DIR}")
+			file(STRINGS "${TXT_DIR}" deps_txt)
 
 			set_property(DIRECTORY APPEND PROPERTY
-			CMAKE_CONFIGURE_DEPENDS "${TEST_TXT}")
+			CMAKE_CONFIGURE_DEPENDS "${TXT_DIR}")
 
-			foreach(DEP ${TEST_DEPS})
-				string(STRIP ${DEP} DEP)
-				if(NOT DEP MATCHES "^#" AND NOT DEP STREQUAL "")
-					target_link_libraries(test_${NAME} PRIVATE ${DEP})
+			foreach(string IN LISTS deps_txt)
+				string(STRIP "${string}" string)
+				if(NOT string MATCHES "^#" AND NOT string STREQUAL "")
+					target_link_libraries(test_${ID} PRIVATE ${string})
 				endif()
 			endforeach()
 		endif()
@@ -204,15 +210,15 @@ get_property(SUITE DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY BUILDSYSTEM_
 foreach(CXX gcc;clang;vs2026)
 	foreach(TGT IN LISTS SUITE)
 		if(TGT MATCHES "^test_")
-			# $<TARGET_FILE:?> is not sufficient w/ other preset in use
+			# $<TARGET_FILE> is not sufficient if other preset is in use
 			set(PROGRAM "./out/${CXX}/${TGT}${CMAKE_EXECUTABLE_SUFFIX}")
 
 			string(CONFIGURE "${DEBUG_TASK}"
 			TASK) # out = str templ expansion
-		
+
 			string(APPEND DEBUG_JSON ${TASK})
 		endif()
 	endforeach()
 endforeach()
 
-file(GENERATE OUTPUT "${CMAKE_SOURCE_DIR}/.zed/debug.json" CONTENT "[\n${DEBUG_JSON}]\n")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/.zed/debug.json" CONTENT "[\n${DEBUG_JSON}]\n")

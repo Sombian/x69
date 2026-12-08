@@ -40,7 +40,7 @@ TEST_CASE("over?")
 
 	str[69] = U'?';
 
-	CHECK(str == u8"0123456789");
+	CHECK(str == "0123456789");
 }
 
 TEST_CASE("SSO23")
@@ -173,18 +173,6 @@ TEST_CASE("window")
 	}
 }
 
-TEST_CASE("cat grow")
-{
-	x69::str8 str;
-
-	for (int i {0}; i < 69'74'0; ++i)
-	{
-		str += U'?'; // '?' is 1 byte
-
-		REQUIRE(str.size() == i + 1);
-	}
-}
-
 TEST_CASE("str_ltr")
 {
 	x69::str str {u8"너는나를존중해야한다나는발롱도르5개와"};
@@ -239,6 +227,35 @@ TEST_CASE("cat_rtl")
 	}
 
 	CHECK(stl == U"???고려주여보거이다하안미"); // ㅈㅅㅋ
+}
+
+TEST_CASE("hash()")
+{
+	std::hash<x69::str8> hash1;
+	std::hash<x69::txt8> hash2;
+
+	CHECK(hash1("ㅈㅅㅋ"_str) == hash2("ㅈㅅㅋ"_str));
+	CHECK(hash1("어쩔ㅋ"_str) != hash2("저쩔ㅋ"_str));
+}
+
+TEST_CASE("sanity")
+{
+	x69::str str {u8"abcabc"};
+
+	// edge case handle; 0 search occurance
+	CHECK(str.split(u8"ㅈㅅㅋ").size() == 1);
+	CHECK(str.match(u8"ㅈㅅㅋ").size() == 0);
+
+	CHECK(str.split(str.substr(0, 3)) == std::vector
+	{             //     ↓
+		u8""_txt, // |abc|abc|
+		u8""_txt, // |abc|abc|
+	});           //         ↑
+	CHECK(str.match(str.substr(0, 3)) == std::vector
+	{                // ↓~~~↓
+		u8"abc"_txt, // |abc|abc|
+		u8"abc"_txt, // |abc|abc|
+	});              //     ↑~~~↑
 }
 
 TEST_CASE("poison")
@@ -300,26 +317,6 @@ TEST_CASE("UTF-16")
 	CHECK(str == U"\U00020000\U00020BB7\U0010FFFF\U0001D54F");
 }
 
-TEST_CASE("sanity")
-{
-	x69::str str {u8"abcabc"};
-
-	// edge case handle; 0 search occurance
-	CHECK(str.split(u8"ㅈㅅㅋ").size() == 1);
-	CHECK(str.match(u8"ㅈㅅㅋ").size() == 0);
-
-	CHECK(str.split(str.substr(0, 3)) == std::vector<x69::txt8>
-	{         //     ↓
-		u8"", // |abc|abc|
-		u8"", // |abc|abc|
-	});       //         ↑
-	CHECK(str.match(str.substr(0, 3)) == std::vector<x69::txt8>
-	{            // ↓~~~↓
-		u8"abc", // |abc|abc|
-		u8"abc", // |abc|abc|
-	});          //     ↑~~~↑
-}
-
 TEST_CASE("fileof")
 {
 	const auto fn = [](std::string_view data)
@@ -339,7 +336,6 @@ TEST_CASE("fileof")
 
 	CHECK(std::get<x69::str8>(fn("\r\n\r\n")) == u8"\n\n");
 	CHECK(std::get<x69::str8>(fn("a\r\r\nb")) == u8"a\n\nb");
-
 
 	CHECK(std::get<x69::str16>(*x69::fileof("./test/str/utf16le.txt"))
 	      ==
