@@ -1,4 +1,4 @@
-﻿extern "C" int system(const char* inˀ);
+﻿extern "C" int system(const char* str);
 static int WindowsConsoleSubSystem {[]
 {
 	#ifdef _WIN32//__{UTF8}__);
@@ -67,7 +67,7 @@ TEST_CASE("range")
 {
 	x69::txt str {u8"0123456789"};
 
-	using x69::magic::N;
+	using x69::use::N;
 
 	CHECK(str[1] == U'1');
 	CHECK(str[2] == U'2');
@@ -93,14 +93,14 @@ TEST_CASE("split")
 
 	auto split {str.split(U'☆')};
 
-	CHECK(split[0] == u8"티라미수");
-	CHECK(split[0] ==  u"티라미수");
+	CHECK(split[0] == u"티라미수");
+	CHECK(split[0] == U"티라미수");
 
-	CHECK(split[1] == u8"치즈케잌");
-	CHECK(split[1] ==  u"치즈케잌");
+	CHECK(split[1] == u"치즈케잌");
+	CHECK(split[1] == U"치즈케잌");
 
-	CHECK(split[2] == u8"말차라떼");
-	CHECK(split[2] ==  u"말차라떼");
+	CHECK(split[2] == u"말차라떼");
+	CHECK(split[2] == U"말차라떼");
 
 	CHECK(str.match(U'라').size() == 2);
 	CHECK(str.split(U'라').size() == 3);
@@ -110,14 +110,14 @@ TEST_CASE("search")
 {
 	x69::str str {u8"foo bar"};
 
-	CHECK( str.ends_w(u8"bar"));
-	CHECK(!str.ends_w(u8"foo"));
+	CHECK( str.ends_w(u"bar"));
+	CHECK(!str.ends_w(U"foo"));
 
-	CHECK( str.starts_w(u8"foo"));
-	CHECK(!str.starts_w(u8"bar"));
+	CHECK( str.starts_w(u"foo"));
+	CHECK(!str.starts_w(U"bar"));
 
-	CHECK( str.contains(u8"foo bar"));
-	CHECK(!str.contains(u8"foo baz"));
+	CHECK( str.contains(u"foo bar"));
+	CHECK(!str.contains(U"foo baz"));
 }
 
 TEST_CASE("concat")
@@ -126,21 +126,21 @@ TEST_CASE("concat")
 	x69::txt8 bar {u8"bar"};
 	x69::str8 ___ {       };
 
-	CHECK((foo + bar + ___) == u8"foobar");
-	CHECK((___ + foo + bar) == u8"foobar");
-	CHECK((foo + ___ + bar) == u8"foobar");
+	CHECK((foo + bar + ___) == u"foobar");
+	CHECK((___ + foo + bar) == u"foobar");
+	CHECK((foo + ___ + bar) == u"foobar");
 
-	CHECK((('6' + foo) + '9') == u8"6foo9");
-	CHECK(('6' + (foo + '9')) == u8"6foo9");
+	CHECK((('6' + foo) + '9') == u"6foo9");
+	CHECK(('6' + (foo + '9')) == u"6foo9");
 }
 
 TEST_CASE("flush")
 {
-	x69::str foo {u"foo"};
-	x69::txt bar {U"bar"};
+	x69::str foo {u8"foo"};
+	x69::txt bar {u8"bar"};
 
-	CHECK(x69::str8 {foo + bar} == U"foo"
-	                               U"bar");
+	CHECK(x69::str8 {foo + bar} == u"foo"
+	                               u"bar");
 }
 
 TEST_CASE("dangl")
@@ -161,15 +161,29 @@ TEST_CASE("alias")
 	             u"우울계_𝕏친소 우울계_트친소");
 }
 
-TEST_CASE("window")
+TEST_CASE("win_ltr")
 {
-	x69::str str {u8"안녕하시긔 소울드레서 쌍화차코코아"};
+	x69::str str {u8"Gör som vi Till denna melodi Så kom"};
 
-	for (auto [sv, i] {str.it()}; sv[i] != '\0'; ++i)
+	for (auto [sv, i] {str.it()}; sv[0 + i] != '\0'; ++i)
 	{
-		sv[i] = U'💎'; // rvalue
+		sv[0 + i] = U'💎'; // rvalue
 
-		REQUIRE(sv[i] == U'💎');
+		REQUIRE(sv[0 + i] == U'💎');
+	}
+}
+
+TEST_CASE("win_rtl")
+{
+	x69::str str {u8"Gör som vi Till denna melodi Så kom"};
+
+	using x69::use::N;
+
+	for (auto [sv, i] {str.it()}; sv[N - i] != '\0'; ++i)
+	{
+		sv[N - i] = U'💎'; // rvalue
+
+		REQUIRE(sv[N - i] == U'💎');
 	}
 }
 
@@ -229,13 +243,22 @@ TEST_CASE("cat_rtl")
 	CHECK(stl == U"???고려주여보거이다하안미"); // ㅈㅅㅋ
 }
 
+TEST_CASE("unsafe")
+{
+	x69::str str {u8"슈퍼노바는 키스를 하기 전에"};
+
+	using x69::use::N;
+
+	CHECK(str == x69::txt {&str[0], &str[N]});
+}
+
 TEST_CASE("hash()")
 {
 	std::hash<x69::str8> hash1;
 	std::hash<x69::txt8> hash2;
 
-	CHECK(hash1("ㅈㅅㅋ"_str) == hash2("ㅈㅅㅋ"_str));
-	CHECK(hash1("어쩔ㅋ"_str) != hash2("저쩔ㅋ"_str));
+	CHECK(hash1(u8"ㅈㅅㅋ"_str) == hash2(u8"ㅈㅅㅋ"_txt));
+	CHECK(hash1(u8"어쩔ㅋ"_str) != hash2(u8"저쩔ㅋ"_txt));
 }
 
 TEST_CASE("sanity")

@@ -8,7 +8,7 @@
 
 template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str(auto&& init) noexcept requires requires { txt {init}; } : str()
 {
-	*this = init; // from txt<Fˣ>, and anything thereof; for more, see txt<?>
+	*this = init; // from txt<Fˀ>, and anything thereof; for more, see txt<?>
 }
 
 template <typename F, typeᵃʳᵍˢ A> constexpr x69::str<F, A>::str::str() noexcept
@@ -83,7 +83,7 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=
 
 template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() const noexcept -> std::tuple
 <
-	std::conditional_t<!F::is_variable && !F::is_stateful, const str&, windowᶠⁱⁿ<N>>, usize // sometimes &self is sufficient
+	std::conditional_t<!F::is_variable && !F::is_stateful, const str&, windowᶠⁱⁿ<N>>, usz // sometimes &self is sufficient
 >
 {
 	return super::template it<N>();
@@ -91,38 +91,38 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::st
 
 template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::it() /*&*/ noexcept -> std::tuple
 <
-	std::conditional_t<!F::is_variable && !F::is_stateful, /*&*/ str&, windowᵐᵘᵗ<N>>, usize // sometimes &self is sufficient
+	std::conditional_t<!F::is_variable && !F::is_stateful, /*&*/ str&, windowᵐᵘᵗ<N>>, usz // sometimes &self is sufficient
 >
 {
 	return {{{_head(), _tail()}, this}, 0};
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usize rhs) const noexcept -> handleᶠⁱⁿ<'L'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usz rhs) const noexcept -> handleᶠⁱⁿ<'L'>
 {
 	return super::operator[](rhs);
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usize rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'L'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](usz rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'L'>
 {
 	return {super::operator[](rhs), this};
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](magic rhs) const noexcept -> handleᶠⁱⁿ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](use rhs) const noexcept -> handleᶠⁱⁿ<'R'>
 {
 	return super::operator[](rhs);
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](magic rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](use rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
 {
 	return {super::operator[](rhs), this};
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) const noexcept -> handleᶠⁱⁿ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](rtl rhs) const noexcept -> handleᶠⁱⁿ<'R'>
 {
 	return super::operator[](rhs);
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](clamp rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator[](rtl rhs) /*&*/ noexcept -> handleᵐᵘᵗ<'R'>
 {
 	return {super::operator[](rhs), this};
 }
@@ -131,8 +131,8 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator=
 {
 	[this]<typename Fˀ>(txt<Fˀ> inˀ)
 	{
-		const auto commit = [this](const typename Fˀ::codeᵘᵗ* rhs0,
-		                           const typename Fˀ::codeᵘᵗ* rhsN)
+		const auto commit = [this](const typename Fˀ::unit* rhs0,
+		                           const typename Fˀ::unit* rhsN)
 		{
 			const auto rhsL {detail::ΔCU<F, Fˀ>(rhs0,
 			                                    rhsN)};
@@ -175,8 +175,8 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::operator+
 {
 	[this]<typename Fˀ>(txt<Fˀ> inˀ)
 	{
-		const auto commit = [this](const typename Fˀ::codeᵘᵗ* rhs0,
-		                           const typename Fˀ::codeᵘᵗ* rhsN)
+		const auto commit = [this](const typename Fˀ::unit* rhs0,
+		                           const typename Fˀ::unit* rhsN)
 		{
 			const auto sumL {super::size() + detail::ΔCU<F, Fˀ>(rhs0,
 			                                                    rhsN)};
@@ -251,8 +251,8 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_head() c
 
 template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_head() /*&*/ noexcept -> /*&*/ unit*
 {
-	typedef std::decay_t<decltype(bytes[0])> small_t;
-	typedef std::decay_t<decltype(usize{0})> large_t;
+	typedef std::decay_t<decltype(*bytes     )> short_t;
+	typedef std::decay_t<decltype( large.meta)> extra_t;
 
 	if constexpr (std::endian::native != std::endian::little)
 	{
@@ -273,8 +273,8 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_tail() c
 
 template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_tail() /*&*/ noexcept -> /*&*/ unit*
 {
-	typedef std::decay_t<decltype(bytes[0])> small_t;
-	typedef std::decay_t<decltype(usize{0})> large_t;
+	typedef std::decay_t<decltype(*bytes     )> short_t;
+	typedef std::decay_t<decltype( large.meta)> extra_t;
 
 	if constexpr (std::endian::native != std::endian::little)
 	{
@@ -283,54 +283,54 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_tail() /
 	}
 	if constexpr (std::endian::native == std::endian::little)
 	{
-		constexpr small_t S {small_t{1} << (sizeof(small_t) * 8 - 1)};
-		constexpr large_t L {large_t{1} << (sizeof(large_t) * 8 - 1)};
+		constexpr short_t S {short_t {1} << (sizeof(short_t) * 8 - 1)};
+		constexpr extra_t L {extra_t {1} << (sizeof(extra_t) * 8 - 1)};
 
 		return _mode() == SSO ? &small     [MAX - (bytes[RMB] & ~S)]
 		                      : &large.head[      (large.meta & ~L)];
 	}
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_SSO23(usize inˀ) noexcept -> void
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::_SSO23(usz inˀ) noexcept -> void
 {
-	typedef std::decay_t<decltype(bytes[0])> small_t;
-	typedef std::decay_t<decltype(usize{0})> large_t;
+	typedef std::decay_t<decltype(*bytes     )> short_t;
+	typedef std::decay_t<decltype( large.meta)> extra_t;
 
 	if constexpr (std::endian::native != std::endian::little)
 	{
-		const auto tag {static_cast<small_t>(MAX - inˀ)};
+		const auto tag {static_cast<short_t>(MAX - inˀ)};
 
 		/**/ if (_mode() == SSO)
 		{
-			small     [inˀ] = 0; bytes[RMB] = (static_cast<small_t>(tag) << 1) | SSO;
+			small     [inˀ] = 0; bytes[RMB] = (static_cast<short_t>(tag) << 1) | SSO;
 		}
 		else if (_mode() == STD)
 		{
-			large.head[inˀ] = 0; large.meta = (static_cast<large_t>(inˀ) << 1) | STD;
+			large.head[inˀ] = 0; large.meta = (static_cast<extra_t>(inˀ) << 1) | STD;
 		}
 	}
 	if constexpr (std::endian::native == std::endian::little)
 	{
-		const auto tag {static_cast<small_t>(MAX - inˀ)};
+		constexpr usz S {(sizeof(short_t) - 0) * 8};
+		constexpr usz L {(sizeof(extra_t) - 1) * 8};
 
-		constexpr usize S {(sizeof(small_t) - 0) * 8};
-		constexpr usize L {(sizeof(large_t) - 1) * 8};
+		const auto tag {static_cast<short_t>(MAX - inˀ)};
 
 		/**/ if (_mode() == SSO)
 		{
-			small     [inˀ] = 0; bytes[RMB] = (static_cast<small_t>(SSO) << S) | tag;
+			small     [inˀ] = 0; bytes[RMB] = (static_cast<short_t>(SSO) << S) | tag;
 		}
 		else if (_mode() == STD)
 		{
-			large.head[inˀ] = 0; large.meta = (static_cast<large_t>(STD) << L) | inˀ;
+			large.head[inˀ] = 0; large.meta = (static_cast<extra_t>(STD) << L) | inˀ;
 		}
 	}
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::space(/* get */) const noexcept -> usize
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::space(/* ? */) const noexcept -> usz
 {
-	typedef std::decay_t<decltype(bytes[0])> small_t;
-	typedef std::decay_t<decltype(usize{0})> large_t;
+	typedef std::decay_t<decltype(*bytes     )> short_t;
+	typedef std::decay_t<decltype( large.meta)> extra_t;
 
 	if constexpr (std::endian::native != std::endian::little)
 	{
@@ -344,10 +344,10 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::space(/* 
 	}
 }
 
-template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::spare(usize inˀ) /*&*/ noexcept -> void
+template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::spare(usz inˀ) /*&*/ noexcept -> void
 {
-	typedef std::decay_t<decltype(bytes[0])> small_t;
-	typedef std::decay_t<decltype(usize{0})> large_t;
+	typedef std::decay_t<decltype(*bytes     )> short_t;
+	typedef std::decay_t<decltype( large.meta)> extra_t;
 
 	if constexpr (std::endian::native != std::endian::little)
 	{
@@ -374,9 +374,9 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::spare(usi
 			::deallocate(useᵐᵉᵐˀ, large.head, size);
 		}
 
-		large.head = (dest                    ); // aka ptr0
-		large.last = (dest + null_terminator_v); // aka ptrN
-		large.meta = (static_cast<large_t>(tag) << 1) | STD;
+		large.head = (dest                    )            ;
+		large.last = (dest + null_terminator_v)            ;
+		large.meta = (static_cast<extra_t>(tag) << 1) | STD;
 	}
 	if constexpr (std::endian::native == std::endian::little)
 	{
@@ -385,7 +385,7 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::spare(usi
 		const auto null_terminator_v {inˀ + 1 + '\0'};
 
 		unit* dest {std::allocator_traits<decltype(useᵐᵉᵐˀ)>
-		           ::allocate(useᵐᵉᵐˀ, null_terminator_v)};
+		            ::allocate(useᵐᵉᵐˀ, null_terminator_v)};
 
 		const unit* old0 {_head()};
 		const unit* oldN {_tail()};
@@ -403,23 +403,23 @@ template <typename F, typeᵃʳᵍˢ A> constexpr auto x69::str<F, A>::spare(usi
 			::deallocate(useᵐᵉᵐˀ, large.head, size);
 		}
 
-		// constexpr usize S {(sizeof(small_t) - 0) * 8};
-		   constexpr usize L {(sizeof(large_t) - 1) * 8};
+		// constexpr usz S {(sizeof(short_t) - 0) * 8};
+		   constexpr usz L {(sizeof(extra_t) - 1) * 8};
 
-		large.head = (dest                    ); // aka ptr0
-		large.last = (dest + null_terminator_v); // aka ptrN
-		large.meta = (static_cast<large_t>(STD) << L) | tag;
+		large.head = (dest                    )            ;
+		large.last = (dest + null_terminator_v)            ;
+		large.meta = (static_cast<extra_t>(STD) << L) | tag;
 	}
 }
 
 #pragma endregion str::SSO23
 #pragma    region str::handle
 
-template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::str<F, A>::handleᵐᵘᵗ<S>::operator=(codeᵖᵗ rhs)&& noexcept -> handleᵐᵘᵗ&
+template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::str<F, A>::handleᵐᵘᵗ<S>::operator=(code rhs)&& noexcept -> handleᵐᵘᵗ&
 {
 	if constexpr (S == 'L')
 	{
-		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
+		auto& ptr {super::obj(this, &handleᶠⁱⁿ<S>::ptr)};
 
 		if (ptr == nullptr) [[unlikely]] { return *this; }
 
@@ -482,7 +482,7 @@ template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::st
 	}
 	if constexpr (S == 'R')
 	{
-		auto*& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
+		auto*& ptr {super::obj(this, &handleᶠⁱⁿ<S>::ptr)};
 
 		if (ptr == nullptr) [[unlikely]] { return *this; }
 
@@ -550,31 +550,34 @@ template <typename F, typeᵃʳᵍˢ A> template <char S> constexpr auto x69::st
 #pragma endregion str::handle
 #pragma    region str::window
 
-template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](usize rhs) noexcept -> handleᵃˡᵗ<'L'>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](usz rhs) noexcept -> handleᵃˡᵗ<'L'>
 {
 	return {{windowᶠⁱⁿ<N>::operator[](rhs), src}, this};
 }
 
-template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](magic rhs) noexcept -> handleᵃˡᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](use rhs) noexcept -> handleᵃˡᵗ<'R'>
 {
 	return {{windowᶠⁱⁿ<N>::operator[](rhs), src}, this};
 }
 
-template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](clamp rhs) noexcept -> handleᵃˡᵗ<'R'>
+template <typename F, typeᵃʳᵍˢ A> template <long N> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::operator[](rtl rhs) noexcept -> handleᵃˡᵗ<'R'>
 {
 	return {{windowᶠⁱⁿ<N>::operator[](rhs), src}, this};
 }
 
-template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::handleᵃˡᵗ<S>::operator=(codeᵖᵗ rhs)&& noexcept -> handleᵃˡᵗ&
+#pragma endregion win::window
+#pragma    region win::handle
+
+template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> constexpr auto x69::str<F, A>::windowᵐᵘᵗ<N>::handleᵃˡᵗ<S>::operator=(code rhs)&& noexcept -> handleᵃˡᵗ&
 {
 	if constexpr (S == 'L')
 	{
-		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
+		auto& ptr {super::obj(this, &handleᶠⁱⁿ<S>::ptr)};
 
 		if (ptr == nullptr) [[unlikely]] { return *this; }
 
-		auto& beg {super::use(src, &windowᶠⁱⁿ<N>::beg)};
-		auto& end {super::use(src, &windowᶠⁱⁿ<N>::end)};
+		auto& beg {super::obj(src, &windowᶠⁱⁿ<N>::beg)};
+		auto& end {super::obj(src, &windowᶠⁱⁿ<N>::end)};
 
 		auto dirᵖᵗʳ {F::next(ptr)};
 		auto dirʳʰˢ {F::size(rhs)};
@@ -584,7 +587,7 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> cons
 		// if shift occurs
 		if (dirᵖᵗʳ - dirʳʰˢ != 0)
 		{
-			const auto dif {ptr - beg};
+			const usz dif (ptr - beg);
 
 			// where := [0 < ptr]
 			//          [0 < rhs]
@@ -593,7 +596,7 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> cons
 			beg = src->src->_head();
 			end = src->src->_tail();
 
-			for (auto& [key, off] : super::use(src, &windowᶠⁱⁿ<N>::logsᴸ))
+			for (auto& [key, off] : super::obj(src, &windowᶠⁱⁿ<N>::logsᴸ))
 			{
 				if (off != 0 && dif < off) { off = off - dirᵖᵗʳ + dirʳʰˢ; }
 			}
@@ -603,12 +606,12 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> cons
 	}
 	if constexpr (S == 'R')
 	{
-		auto& ptr {super::use(this, &handleᶠⁱⁿ<S>::ptr)};
+		auto& ptr {super::obj(this, &handleᶠⁱⁿ<S>::ptr)};
 
 		if (ptr == nullptr) [[unlikely]] { return *this; }
 
-		auto& beg {super::use(src, &windowᶠⁱⁿ<N>::beg)};
-		auto& end {super::use(src, &windowᶠⁱⁿ<N>::end)};
+		auto& beg {super::obj(src, &windowᶠⁱⁿ<N>::beg)};
+		auto& end {super::obj(src, &windowᶠⁱⁿ<N>::end)};
 
 		auto dirᵖᵗʳ {F::back(ptr)};
 		auto dirʳʰˢ {F::size(rhs)};
@@ -618,7 +621,7 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> cons
 		// if shift occurs
 		if (dirᵖᵗʳ + dirʳʰˢ != 0)
 		{
-			const auto dif {end - ptr};
+			const usz dif (end - ptr);
 
 			// where := [0 > ptr]
 			//          [0 > rhs]
@@ -627,7 +630,7 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> cons
 			beg = src->src->_head();
 			end = src->src->_tail();
 
-			for (auto& [key, off] : super::use(src, &windowᶠⁱⁿ<N>::logsᴿ))
+			for (auto& [key, off] : super::obj(src, &windowᶠⁱⁿ<N>::logsᴿ))
 			{
 				if (off != 0 && off < dif) { off = off + dirᵖᵗʳ - dirʳʰˢ; }
 			}
@@ -637,4 +640,4 @@ template <typename F, typeᵃʳᵍˢ A> template <long N> template <char S> cons
 	}
 }
 
-#pragma endregion str::window
+#pragma endregion win::handle

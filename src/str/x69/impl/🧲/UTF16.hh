@@ -4,14 +4,14 @@
 #include "x69/str.hh"
 //──────────────────"
 
-constexpr auto x69::UTF_16::size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride
+constexpr auto x69::UTF_16::size([[maybe_unused]] const code& code) noexcept -> stride
 {
 	stride out = (+1) + (code > 0xFFFF); // T = 1
 
 	assert(+1 <= out && out <= +2); return out;
 }
 
-constexpr auto x69::UTF_16::next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
+constexpr auto x69::UTF_16::next([[maybe_unused]] const unit* data) noexcept -> stride
 {
 	stride out = (+1) + ((data[+0] >> 10) == 0x36);
 	// input must be valid UTF-16 otherwise... {UB}
@@ -19,7 +19,7 @@ constexpr auto x69::UTF_16::next([[maybe_unused]] const codeᵘᵗ* data) noexce
 	assert(+1 <= out && out <= +2); return out;
 }
 
-constexpr auto x69::UTF_16::back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
+constexpr auto x69::UTF_16::back([[maybe_unused]] const unit* data) noexcept -> stride
 {
 	stride out = (-1) - ((data[-1] >> 10) == 0x37);
 	// input must be valid UTF-16 otherwise... {UB}
@@ -27,18 +27,18 @@ constexpr auto x69::UTF_16::back([[maybe_unused]] const codeᵘᵗ* data) noexce
 	assert(-2 <= out && out <= -1); return out;
 }
 
-constexpr auto x69::UTF_16::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void
+constexpr auto x69::UTF_16::encode(const code& in, unit* out, stride dir) noexcept -> void
 {
 	switch (dir)
 	{
 		case +1:
 		{
-			out[+0] = static_cast<codeᵘᵗ>(in);
+			out[+0] = static_cast<unit>(in);
 			break;
 		}
 		case -1:
 		{
-			out[-1] = static_cast<codeᵘᵗ>(in);
+			out[-1] = static_cast<unit>(in);
 			break;
 		}
 		case +2:
@@ -63,18 +63,18 @@ constexpr auto x69::UTF_16::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride
 	}
 }
 
-constexpr auto x69::UTF_16::decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride dir) noexcept -> void
+constexpr auto x69::UTF_16::decode(const unit* in, code& out, stride dir) noexcept -> void
 {
 	switch (dir)
 	{
 		case +1:
 		{
-			out = static_cast<codeᵖᵗ>(in[+0]);
+			out = static_cast<code>(in[+0]);
 			break;
 		}
 		case -1:
 		{
-			out = static_cast<codeᵖᵗ>(in[-1]);
+			out = static_cast<code>(in[-1]);
 			break;
 		}
 		case +2:

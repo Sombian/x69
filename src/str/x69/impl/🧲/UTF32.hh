@@ -4,33 +4,33 @@
 #include "x69/str.hh"
 //──────────────────"
 
-constexpr auto x69::UTF_32::size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride
+constexpr auto x69::UTF_32::size([[maybe_unused]] const code& code) noexcept -> stride
 {
 	return +1;
 }
 
-constexpr auto x69::UTF_32::next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
+constexpr auto x69::UTF_32::next([[maybe_unused]] const unit* data) noexcept -> stride
 {
 	return +1;
 }
 
-constexpr auto x69::UTF_32::back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
+constexpr auto x69::UTF_32::back([[maybe_unused]] const unit* data) noexcept -> stride
 {
 	return -1;
 }
 
-constexpr auto x69::UTF_32::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void
+constexpr auto x69::UTF_32::encode(const code& in, unit* out, stride dir) noexcept -> void
 {
 	switch (dir)
 	{
 		case +1:
 		{
-			out[+0] = static_cast<codeᵘᵗ>(in);
+			out[+0] = static_cast<unit>(in);
 			break;
 		}
 		case -1:
 		{
-			out[-1] = static_cast<codeᵘᵗ>(in);
+			out[-1] = static_cast<unit>(in);
 			break;
 		}
 		// malform'D; cannot recover from ts... T^T
@@ -39,18 +39,18 @@ constexpr auto x69::UTF_32::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride
 	}
 }
 
-constexpr auto x69::UTF_32::decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride dir) noexcept -> void
+constexpr auto x69::UTF_32::decode(const unit* in, code& out, stride dir) noexcept -> void
 {
 	switch (dir)
 	{
 		case +1:
 		{
-			out = static_cast<codeᵖᵗ>(in[+0]);
+			out = static_cast<code>(in[+0]);
 			break;
 		}
 		case -1:
 		{
-			out = static_cast<codeᵖᵗ>(in[-1]);
+			out = static_cast<code>(in[-1]);
 			break;
 		}
 		// malform'D; cannot recover from ts... T^T

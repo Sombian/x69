@@ -76,7 +76,7 @@ x69::str8 str {U"hello world"};
 ```c++
 x69::str str {u"hello world"};
 
-using x69::magic::N;
+using x69::use::N;
 
 auto txt {str.substr(0, N - 67)};
 ```

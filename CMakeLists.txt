@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 
 include(CheckSourceRuns)
 
-project(x69 LANGUAGES CXX)
+project(x69 LANGUAGES C CXX)
 
 set(CMAKE_COLOR_MAKEFILE ON)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
@@ -111,7 +111,7 @@ function(new_test ID)
 	target_link_libraries(test_${ID} PRIVATE ${ID})
 
 	target_compile_options(test_${ID} PRIVATE $<${IF_MSVC}:/FI x69/${ID}.hh> # <3
-	                                           $<${IF_GNUC}:-include x69/${ID}.hh>)
+	                                          $<${IF_GNUC}:-include x69/${ID}.hh>)
 
 	set_target_properties(test_${ID} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                            VS_GLOBAL_EnableClangTidyCodeAnalysis true

@@ -4,7 +4,7 @@
 #include "x69/str.hh"
 //──────────────────"
 
-constexpr auto x69::UTF_8::size([[maybe_unused]] const codeᵖᵗ& code) noexcept -> stride
+constexpr auto x69::UTF_8::size([[maybe_unused]] const code& code) noexcept -> stride
 {
 	stride out = (+1) + (code > 0x007F)  // T = 1
 	                  + (code > 0x07FF)  // T = 1
@@ -13,7 +13,7 @@ constexpr auto x69::UTF_8::size([[maybe_unused]] const codeᵖᵗ& code) noexcep
 	assert(+1 <= out && out <= +4); return out;
 }
 
-constexpr auto x69::UTF_8::next([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
+constexpr auto x69::UTF_8::next([[maybe_unused]] const unit* data) noexcept -> stride
 {
 	stride out = (+1) + ((data[+0] & 0xC0) == 0xC0)
 	                  + ((data[+0] & 0xE0) == 0xE0)
@@ -23,7 +23,7 @@ constexpr auto x69::UTF_8::next([[maybe_unused]] const codeᵘᵗ* data) noexcep
 	assert(+1 <= out && out <= +4); return out;
 }
 
-constexpr auto x69::UTF_8::back([[maybe_unused]] const codeᵘᵗ* data) noexcept -> stride
+constexpr auto x69::UTF_8::back([[maybe_unused]] const unit* data) noexcept -> stride
 {
 	stride out = (data[-1] & 0xC0) != 0x80 ? (-1)
 	           : (data[-2] & 0xC0) != 0x80 ? (-2)
@@ -34,18 +34,18 @@ constexpr auto x69::UTF_8::back([[maybe_unused]] const codeᵘᵗ* data) noexcep
 	assert(-4 <= out && out <= -1); return out;
 }
 
-constexpr auto x69::UTF_8::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride dir) noexcept -> void
+constexpr auto x69::UTF_8::encode(const code& in, unit* out, stride dir) noexcept -> void
 {
 	switch (dir)
 	{
 		case +1:
 		{
-			out[+0] = static_cast<codeᵘᵗ>(in);
+			out[+0] = static_cast<unit>(in);
 			break;
 		}
 		case -1:
 		{
-			out[-1] = static_cast<codeᵘᵗ>(in);
+			out[-1] = static_cast<unit>(in);
 			break;
 		}
 		case +2:
@@ -96,18 +96,18 @@ constexpr auto x69::UTF_8::encode(const codeᵖᵗ& in, codeᵘᵗ* out, stride 
 	}
 }
 
-constexpr auto x69::UTF_8::decode(const codeᵘᵗ* in, codeᵖᵗ& out, stride dir) noexcept -> void
+constexpr auto x69::UTF_8::decode(const unit* in, code& out, stride dir) noexcept -> void
 {
 	switch (dir)
 	{
 		case +1:
 		{
-			out = static_cast<codeᵖᵗ>(in[+0]);
+			out = static_cast<code>(in[+0]);
 			break;
 		}
 		case -1:
 		{
-			out = static_cast<codeᵖᵗ>(in[-1]);
+			out = static_cast<code>(in[-1]);
 			break;
 		}
 		case +2:
