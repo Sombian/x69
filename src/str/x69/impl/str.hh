@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-//──────────────────"
-#include "x69/str.hh"
-//──────────────────"
+//───────────────"
+#include "x69/str"
+//───────────────"
 
 #pragma    region str
 

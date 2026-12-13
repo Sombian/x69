@@ -8,7 +8,7 @@ static int WindowsConsoleSubSystem {[]
 	return 0; // dummy? return
 }()};
 
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+// #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #ifndef DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 
 using namespace x69;

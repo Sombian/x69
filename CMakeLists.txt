@@ -20,7 +20,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
 set(IF_MSVC "$<CXX_COMPILER_ID:MSVC>") # microslop <3
-set(IF_GNUC "$<CXX_COMPILER_ID:GNU,Clang,AppleClang>")
+set(IF_GNUC "$<CXX_COMPILER_ID:Clang,AppleClang,GNU>")
 
 add_compile_options("$<${IF_MSVC}:/Zi;/W4;/sdl;/FS;/MP;/JMC;/RTC1>"
                     "$<${IF_GNUC}:-g;-fjmc;-Wall;-Wextra;-Wpedantic>")
@@ -86,15 +86,15 @@ target_compile_options(CLANGD_FIX PRIVATE $<${IF_MSVC}:/Zs;/Bt+> # <3
 function(new_feat ID)
 	set(DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/${ID})
 
-	add_library(${ID} INTERFACE) # header-only library
+	add_library(${ID} INTERFACE) # header-only
 	add_library(x69::${ID} ALIAS ${ID}) # library alias
 	target_compile_features(${ID} INTERFACE cxx_std_23)
 	target_include_directories(${ID} INTERFACE ${DIR})
 
-	file(GLOB_RECURSE SRC CONFIGURE_DEPENDS "${DIR}/*.c" "${DIR}/*.cc"
-	                                        "${DIR}/*.h" "${DIR}/*.hh")
+	file(GLOB_RECURSE SRC LIST_DIRECTORIES false # omit
+	                      CONFIGURE_DEPENDS "${DIR}/*")
 
-	foreach(HPP ${SRC})
+	foreach(HPP IN LISTS SRC)
 		set_source_files_properties(${HPP} PROPERTIES LANGUAGE CXX
 			# fix: CLANGD discovery & POISON definition; code style
 			COMPILE_OPTIONS "-I${DIR}" COMPILE_DEFINITIONS "POISON")
@@ -110,8 +110,8 @@ function(new_test ID)
 
 	target_link_libraries(test_${ID} PRIVATE ${ID})
 
-	target_compile_options(test_${ID} PRIVATE $<${IF_MSVC}:/FI x69/${ID}.hh> # <3
-	                                          $<${IF_GNUC}:-include x69/${ID}.hh>)
+	target_compile_options(test_${ID} PRIVATE $<${IF_MSVC}:/FI x69/${ID}> # <3
+	                                          $<${IF_GNUC}:-include x69/${ID}>)
 
 	set_target_properties(test_${ID} PROPERTIES VS_GLOBAL_EnableMicrosoftCodeAnalysis true
 	                                            VS_GLOBAL_EnableClangTidyCodeAnalysis true
@@ -128,7 +128,7 @@ file(GLOB PKGs LIST_DIRECTORIES true # should be reliable enough..?
 
 foreach(DIR ${PKGs})
 	if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/x69")
-		# confirms "./src/<ID>/x69/<ID.hh>"..?
+		# test "./src/<ID>/x69/<ID>" exits..?
 		get_filename_component(ID ${DIR} NAME)
 
 		new_feat(${ID})
@@ -144,7 +144,7 @@ endforeach()
 
 foreach(DIR ${PKGs})
 	if(IS_DIRECTORY "${DIR}" AND EXISTS "${DIR}/x69")
-		# confirms "./src/<ID>/x69/<ID.hh>"..?
+		# test "./src/<ID>/x69/<ID>" exits..?
 		get_filename_component(ID ${DIR} NAME)
 
 		set(TXT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/${ID}/deps.txt")

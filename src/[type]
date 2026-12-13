@@ -113,8 +113,8 @@ namespace x69
 		)
 		noexcept : t {_t} {}
 	 
-		constexpr  new_t() noexcept = default;
-		constexpr ~new_t() noexcept = default;
+		   constexpr  new_t() noexcept = default;
+		// constexpr ~new_t() noexcept = default;
 	 
 		   constexpr operator const T&() const noexcept { return t; }
 		// constexpr operator /*&*/ T&() /*&*/ noexcept { return t; }
